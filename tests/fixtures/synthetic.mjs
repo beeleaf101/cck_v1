@@ -81,3 +81,25 @@ export function makeGrades(students) {
   });
   return out;
 }
+
+// Synthetic portal data (rooms, timetable, HOD assignments, Registration 2 instructor setup)
+// so the room and workload reports have something to count in the browser tests.
+export function makePortalState() {
+  const rooms = [['R101', 'Classroom R101', 'classroom', 35], ['R102', 'Classroom R102', 'classroom', 35], ['LAB1', 'Computer Lab 1', 'lab', 24], ['R103', 'Classroom R103', 'classroom', 30]]
+    .map(([id, name, type, capacity]) => ({ id, name, type, building: 'Test Block', capacity, status: 'active', notes: '' }));
+  const slot = (days, start, mins) => ({ days, start, end: '', mins });
+  const entries = {};
+  COURSES.forEach(([code], i) => {
+    entries[code] = [{ iid: `INS${100 + (i % 5)}`, iname: `Instructor ${1 + (i % 5)}`, lecSlot: slot(i % 2 ? ['M', 'W'] : ['Su', 'T'], '10:00', 75),
+      lecRoom: rooms[i % 2].id, labSlot: i % 3 === 0 ? slot(['R'], '13:00', 110) : null, labRoom: i % 3 === 0 ? 'LAB1' : '' }];
+  });
+  const assignments = {};
+  COURSES.forEach(([code], i) => { (assignments[`INS${100 + (i % 5)}`] ||= []).push(code); });
+  const inst = Object.fromEntries(Object.keys(assignments).map((iid, i) => [iid, { name: `Instructor ${i + 1}`, employment: i % 2 ? 'Part-Time' : 'Full-Time', maxCredits: i % 2 ? 9 : 15 }]));
+  return {
+    cck_rooms_shared: rooms,
+    cck_alloc_timetable_v1: { entries, conflicts: 0, conflictList: [] },
+    cck_assignments_v3: { spring2026: assignments },
+    cck_reg2_inst: inst,
+  };
+}

@@ -148,3 +148,15 @@ test('UT-23 every named export of the Worker is a function (Cloudflare refuses o
     assert.equal(typeof value, 'function', `${name} must be a function`);
   }
 });
+
+test('UT-24 CSV cells are quoted when needed and formulas are neutralised', async () => {
+  const { csvCell, toCsv } = await import('../../src/worker.js');
+  assert.equal(csvCell('plain'), 'plain');
+  assert.equal(csvCell('a,b'), '"a,b"');
+  assert.equal(csvCell('say "hi"'), '"say ""hi"""');
+  assert.equal(csvCell('=1+1'), "'=1+1");
+  assert.equal(csvCell('@SUM(A1)'), "'@SUM(A1)");
+  assert.equal(csvCell(-3.5), '-3.5');
+  assert.equal(csvCell(null), '');
+  assert.equal(toCsv(['A', 'B'], [[1, 'x']]), 'A,B\r\n1,x\r\n');
+});

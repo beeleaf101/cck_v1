@@ -3,50 +3,50 @@
  "simulated_students": 100,
  "concurrency": 25,
  "requests": 600,
- "wall_seconds": 2.25,
- "throughput_rps": 267.1,
+ "wall_seconds": 2.63,
+ "throughput_rps": 227.9,
  "error_rate": 0.0,
  "endpoints": {
   "GET /": {
    "requests": 100,
-   "median_ms": 76.8,
-   "p95_ms": 109.2,
-   "max_ms": 134.6,
+   "median_ms": 99.4,
+   "p95_ms": 133.9,
+   "max_ms": 138.1,
    "errors": 0
   },
   "POST /api/auth/login": {
    "requests": 100,
-   "median_ms": 84.5,
-   "p95_ms": 119.7,
-   "max_ms": 125.5,
+   "median_ms": 101.0,
+   "p95_ms": 141.2,
+   "max_ms": 156.1,
    "errors": 0
   },
   "GET /api/state": {
    "requests": 100,
-   "median_ms": 97.1,
-   "p95_ms": 140.8,
-   "max_ms": 148.6,
+   "median_ms": 108.2,
+   "p95_ms": 140.5,
+   "max_ms": 156.8,
    "errors": 0
   },
   "GET /api/data": {
    "requests": 100,
-   "median_ms": 92.1,
-   "p95_ms": 130.7,
-   "max_ms": 143.2,
+   "median_ms": 109.9,
+   "p95_ms": 142.5,
+   "max_ms": 152.5,
    "errors": 0
   },
   "GET /api/historical-grades": {
    "requests": 100,
-   "median_ms": 78.6,
-   "p95_ms": 101.7,
-   "max_ms": 135.6,
+   "median_ms": 105.1,
+   "p95_ms": 134.2,
+   "max_ms": 142.2,
    "errors": 0
   },
   "POST /api/auth/logout": {
    "requests": 100,
-   "median_ms": 80.8,
-   "p95_ms": 110.3,
-   "max_ms": 135.7,
+   "median_ms": 97.8,
+   "p95_ms": 135.1,
+   "max_ms": 138.5,
    "errors": 0
   }
  }

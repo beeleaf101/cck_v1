@@ -3245,6 +3245,7 @@ function handleAdminNav(e) {
         'timetable': 'AI Timetable Generation Engine',
         'analytics': 'Reports & Analytics',
         'advising': 'Course Advising Portal',
+        'reports': 'System Reports',
         'portal-review': 'Portal Review'
     };
     
@@ -3283,6 +3284,9 @@ function loadAdminSection(section) {
             break;
         case 'advising':
             loadCourseAdvising();
+            break;
+        case 'reports':
+            if (window.CCKReports) window.CCKReports.load();
             break;
         case 'portal-review':
             loadPortalReview();

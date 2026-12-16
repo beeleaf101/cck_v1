@@ -2,7 +2,7 @@
 // browser (end-to-end) tests, which run against `wrangler dev` with its own local database.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { hashPassword } from '../../src/worker.js';
-import { ADMIN, STAFF, makeStudents, makeEnrollments, makeGrades } from './synthetic.mjs';
+import { ADMIN, STAFF, makeStudents, makeEnrollments, makeGrades, makePortalState } from './synthetic.mjs';
 
 const q = (v) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const out = [];
@@ -22,6 +22,9 @@ for (const g of makeGrades(people)) {
   out.push(`INSERT INTO historical_grades (semester_label, student_id, student_name, course_code, course_name, grade, grade_points, credit_hours, verification) VALUES (${[g.semester, g.student_id, g.student_name, g.course_code, g.course_name, g.grade, g.grade_points, 3, g.verification].map(q).join(', ')});`);
 }
 out.push("DELETE FROM shared_state; DELETE FROM sessions; DELETE FROM login_attempts;");
+for (const [key, value] of Object.entries(makePortalState())) {
+  out.push(`INSERT INTO shared_state (key, value, updated_by, updated_role, updated_at) VALUES (${q(key)}, ${q(JSON.stringify(value))}, 'seed', 'admin', ${Date.now()});`);
+}
 mkdirSync(new URL('../results/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../results/test-seed.sql', import.meta.url), out.join('\n') + '\n');
 console.log(`wrote ${out.length} statements`);

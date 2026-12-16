@@ -108,7 +108,24 @@ Cloudflare then builds and deploys each push to `main`. To use your own domain:
 | POST | `/api/admin/staff-password` | admin (set a staff account's password) |
 | GET | `/api/state` | logged in (shared portal data, filtered by role) |
 | PUT | `/api/state/:key` | logged in (write rules depend on role) |
+| GET | `/api/reports` | admin (list of system reports) |
+| GET | `/api/reports/:id[?format=csv]` | admin (run one report; CSV download) |
 | GET | `/api/health` | anyone |
+
+### System reports
+
+Admin → **System Reports** runs six reports on the server, one per module, and downloads any of them as CSV (Excel) or prints them:
+
+| Report | Module |
+|---|---|
+| Course enrollment | Registration 1, SIS entry |
+| Student status and academic standing | Student management, Student Hub |
+| Grade distribution and pass rate | Academic history, prediction |
+| Instructor workload | HOD assignment, Registration 2 |
+| Room and facility utilisation | Facility, Nehad timetable |
+| Portal submission and approval | Approval workflow, all portals |
+
+The portals also keep their own exports: admin analytics PDF/Excel, HOD instructor summaries, timetable Excel/CSV (Nehad) and the student's timetable PDF and calendar file.
 
 ## Data statistics
 

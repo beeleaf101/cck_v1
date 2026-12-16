@@ -1,7 +1,7 @@
 {
  "file": "src/worker.js",
- "line_pct": 90.74,
- "branch_pct": 83.49,
- "function_pct": 90.7,
- "tests": 63
+ "line_pct": 92.37,
+ "branch_pct": 85.4,
+ "function_pct": 91.58,
+ "tests": 72
 }

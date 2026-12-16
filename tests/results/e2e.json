@@ -87,6 +87,12 @@
   },
   {
    "id": "E2E-05",
+   "check": "Admin section \"reports\" opens without errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "E2E-05",
    "check": "Admin section \"portal-review\" opens without errors",
    "pass": true,
    "detail": ""
@@ -96,6 +102,24 @@
    "check": "Admin section \"dashboard\" opens without errors",
    "pass": true,
    "detail": ""
+  },
+  {
+   "id": "E2E-28",
+   "check": "System Reports lists six reports, one per module",
+   "pass": true,
+   "detail": "['enrollment-by-course', 'student-standing', 'grade-distribution', 'instructor-workload', 'room-utilisation', 'portal-approvals']"
+  },
+  {
+   "id": "E2E-29",
+   "check": "Every report runs on the server and shows a table",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "id": "E2E-30",
+   "check": "Report downloads as a CSV file with a header row",
+   "pass": true,
+   "detail": "Course,Course name,Sections,Students,Students per section"
   },
   {
    "id": "E2E-06",
@@ -309,15 +333,15 @@
   }
  ],
  "timings_ms": {
-  "login_page_load_ms": 912,
-  "admin_login_to_dashboard_ms": 1546,
-  "hod_login_ms": 2351,
-  "reg1_login_ms": 2332,
-  "reg2_login_ms": 2334,
-  "facility_login_ms": 2303,
-  "student_hub_load_ms": 936
+  "login_page_load_ms": 819,
+  "admin_login_to_dashboard_ms": 1564,
+  "hod_login_ms": 2297,
+  "reg1_login_ms": 2327,
+  "reg2_login_ms": 2346,
+  "facility_login_ms": 2292,
+  "student_hub_load_ms": 894
  },
  "page_errors": [],
- "passed": 51,
+ "passed": 55,
  "failed": 0
 }

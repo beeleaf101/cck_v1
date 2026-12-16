@@ -85,10 +85,27 @@ def run():
         ad.wait_for_timeout(1500)
         n = ad.evaluate("typeof AppState !== 'undefined' ? AppState.students.length : -1")
         check('E2E-04', 'Admin dashboard loads the student list from the database', n > 0, n)
-        for sec in ['students', 'allocation', 'instructors', 'timetable', 'analytics', 'predictions', 'advising', 'portal-review', 'dashboard']:
+        for sec in ['students', 'allocation', 'instructors', 'timetable', 'analytics', 'predictions', 'advising', 'reports', 'portal-review', 'dashboard']:
             ad.click(f'.nav-link[data-section="{sec}"]'); ad.wait_for_timeout(700)
             check('E2E-05', f'Admin section "{sec}" opens without errors', not [e for e in page_errors if e.startswith('[admin]')])
         ad.screenshot(path=str(SHOTS / 'admin-dashboard.png'))
+        # System Reports: six server-side reports, each with rows, and a CSV download
+        ad.click('.nav-link[data-section="reports"]'); ad.wait_for_selector('#rp-cards [data-report]', timeout=8000)
+        ids = ad.eval_on_selector_all('#rp-cards [data-report]', 'els => els.map(e => e.dataset.report)')
+        check('E2E-28', 'System Reports lists six reports, one per module', len(ids) == 6, ids)
+        empty = []
+        for rid in ids:
+            ad.click(f'#rp-cards [data-report="{rid}"]')
+            ad.wait_for_function("id => document.querySelector('#rp-status').textContent.includes('rows') && document.querySelector('.rp-card.rp-active').dataset.report === id", arg=rid, timeout=8000)
+            if ad.locator('#rp-output tbody tr').count() == 0: empty.append(rid)
+        check('E2E-29', 'Every report runs on the server and shows a table', not empty, empty)
+        ad.click('#rp-cards [data-report="enrollment-by-course"]'); ad.wait_for_timeout(600)
+        with ad.expect_download() as dl:
+            ad.click('#rp-csv')
+        first = open(dl.value.path(), encoding='utf-8').readline().strip()
+        check('E2E-30', 'Report downloads as a CSV file with a header row', first.startswith('Course,Course name,Sections,Students'), first)
+        ad.screenshot(path=str(SHOTS / 'admin-reports.png'))
+        ad.click('.nav-link[data-section="dashboard"]'); ad.wait_for_timeout(500)
         badge = ad.evaluate("(document.getElementById('db-status')||{}).textContent || ''")
         check('E2E-06', 'Database badge shows the synced state', 'Synced' in badge or 'Connected' in badge or badge == '', badge)
 

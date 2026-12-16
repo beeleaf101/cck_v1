@@ -850,6 +850,157 @@ async function runQuery(request, env) {
   throw new HttpError(400, 'Unknown action');
 }
 
+// ---------------------------------------------------------------- system reports
+// Six read-only reports, one per module, computed in SQL on the server. Portal data that
+// the portals keep as JSON in shared_state is read with SQLite's JSON functions, so no
+// student data leaves the database except the summary rows each report needs.
+
+const TEACHING_MINUTES_PER_WEEK = 5 * 9 * 60; // Sunday–Thursday, 08:00–17:00
+
+const REPORTS = {
+  'enrollment-by-course': {
+    title: 'Course enrollment report',
+    module: 'Registration and SIS entry (Registration 1, Admin)',
+    description: 'Students and sections per course for the enrollment semester, largest first.',
+    columns: ['Course', 'Course name', 'Sections', 'Students', 'Students per section'],
+    sql: `SELECT course_code, MAX(course_name), COUNT(DISTINCT section), COUNT(*),
+            ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT section), 1)
+          FROM enrollments WHERE semester_id = ?
+          GROUP BY course_code ORDER BY COUNT(*) DESC, course_code`,
+    params: ['semId'],
+  },
+  'student-standing': {
+    title: 'Student status and academic standing report',
+    module: 'Student management (Admin, Student Hub)',
+    description: 'Students by programme and status with average CGPA and the number below 2.0 (academic probation).',
+    columns: ['Programme', 'Status', 'Students', 'Average CGPA', 'Below 2.0', 'Below 2.0 %'],
+    sql: `SELECT COALESCE(NULLIF(TRIM(major), ''), 'Not recorded'), COALESCE(status, 'active'), COUNT(*),
+            ROUND(AVG(cgpa), 2), SUM(CASE WHEN cgpa < 2 THEN 1 ELSE 0 END),
+            ROUND(100.0 * SUM(CASE WHEN cgpa < 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(cgpa), 0), 1)
+          FROM students GROUP BY 1, 2 ORDER BY 1, 2`,
+  },
+  'grade-distribution': {
+    title: 'Grade distribution and pass-rate report',
+    module: 'Academic history and enrollment prediction',
+    description: 'Historical grade records per semester: A, B, C, D and F counts, pass rate and how many records are unverified.',
+    columns: ['Semester', 'Records', 'A', 'B', 'C', 'D', 'F', 'Pass rate %', 'Unverified'],
+    sql: `SELECT COALESCE(semester_label, 'Unknown'), COUNT(*),
+            SUM(CASE WHEN grade LIKE 'A%' THEN 1 ELSE 0 END), SUM(CASE WHEN grade LIKE 'B%' THEN 1 ELSE 0 END),
+            SUM(CASE WHEN grade LIKE 'C%' THEN 1 ELSE 0 END), SUM(CASE WHEN grade LIKE 'D%' THEN 1 ELSE 0 END),
+            SUM(CASE WHEN grade = 'F' THEN 1 ELSE 0 END),
+            ROUND(100.0 * SUM(CASE WHEN grade GLOB '[ABCD]*' THEN 1 ELSE 0 END)
+              / NULLIF(SUM(CASE WHEN grade GLOB '[ABCDF]*' THEN 1 ELSE 0 END), 0), 1),
+            SUM(CASE WHEN verification = 'unverified' THEN 1 ELSE 0 END)
+          FROM historical_grades GROUP BY semester_label
+          ORDER BY MIN(COALESCE(semester_id, '')), semester_label`,
+  },
+  'instructor-workload': {
+    title: 'Instructor workload report',
+    module: 'HOD course assignment and Registration 2 instructor setup',
+    description: 'Courses and credit hours assigned to each instructor for the semester, against the maximum set in Registration 2.',
+    columns: ['Instructor ID', 'Instructor', 'Employment', 'Courses', 'Credit hours', 'Max credits', 'Load %'],
+    sql: `WITH a AS (
+            SELECT j.key AS iid, j.value AS courses FROM shared_state s, json_each(s.value, '$.' || ?) j
+            WHERE s.key = 'cck_assignments_v3'),
+          r AS (SELECT value FROM shared_state WHERE key = 'cck_reg2_inst'),
+          c AS (
+            SELECT a.iid, SUM(COALESCE((SELECT MAX(credits) FROM courses WHERE code = x.value), 3)) AS credits,
+              COUNT(*) AS n FROM a, json_each(a.courses) x GROUP BY a.iid)
+          SELECT c.iid,
+            COALESCE(json_extract(r.value, '$."' || c.iid || '".name'), (SELECT name FROM instructors WHERE instructor_id = c.iid), c.iid),
+            COALESCE(json_extract(r.value, '$."' || c.iid || '".employment'), ''),
+            c.n, c.credits, json_extract(r.value, '$."' || c.iid || '".maxCredits'),
+            ROUND(100.0 * c.credits / NULLIF(json_extract(r.value, '$."' || c.iid || '".maxCredits'), 0), 0)
+          FROM c LEFT JOIN r ON 1 = 1 ORDER BY c.credits DESC, c.iid`,
+    params: ['semKey'],
+  },
+  'room-utilisation': {
+    title: 'Room and facility utilisation report',
+    module: 'Facility rooms and Nehad timetable',
+    description: 'Weekly teaching hours booked in each room by the timetable, as a share of a 45-hour teaching week.',
+    columns: ['Room', 'Name', 'Type', 'Capacity', 'Sections booked', 'Hours per week', 'Utilisation %'],
+    sql: `WITH sec AS (
+            SELECT x.value AS v FROM shared_state t, json_each(t.value, '$.entries') c, json_each(c.value) x
+            WHERE t.key = 'cck_alloc_timetable_v1'),
+          b AS (
+            SELECT json_extract(v, '$.lecRoom') AS room,
+              json_extract(v, '$.lecSlot.mins') * json_array_length(json_extract(v, '$.lecSlot.days')) AS mins
+            FROM sec WHERE json_extract(v, '$.lecSlot') IS NOT NULL AND COALESCE(json_extract(v, '$.lecRoom'), '') <> ''
+            UNION ALL
+            SELECT json_extract(v, '$.labRoom'),
+              json_extract(v, '$.labSlot.mins') * json_array_length(json_extract(v, '$.labSlot.days'))
+            FROM sec WHERE json_extract(v, '$.labSlot') IS NOT NULL AND COALESCE(json_extract(v, '$.labRoom'), '') <> ''),
+          rooms AS (
+            SELECT json_extract(r.value, '$.id') AS id, json_extract(r.value, '$.name') AS name,
+              json_extract(r.value, '$.type') AS type, json_extract(r.value, '$.capacity') AS capacity
+            FROM shared_state s, json_each(s.value) r WHERE s.key = 'cck_rooms_shared')
+          SELECT rooms.id, rooms.name, rooms.type, rooms.capacity, COUNT(b.room),
+            ROUND(COALESCE(SUM(b.mins), 0) / 60.0, 1), ROUND(100.0 * COALESCE(SUM(b.mins), 0) / ${TEACHING_MINUTES_PER_WEEK}, 0)
+          FROM rooms LEFT JOIN b ON b.room = rooms.id
+          GROUP BY rooms.id ORDER BY COALESCE(SUM(b.mins), 0) DESC, rooms.id`,
+  },
+  'portal-approvals': {
+    title: 'Portal submission and approval report',
+    module: 'Approval workflow (all five portals and Admin)',
+    description: 'Approval status of each portal for the semester and the number of logged actions, with the time of the last one.',
+    columns: ['Portal', 'Status this semester', 'Actions logged', 'Last action (UTC)'],
+    sql: `WITH p(portal, label, status_key) AS (VALUES
+            ('hod', 'HOD', 'cck_hod_status_v3'), ('reg1', 'Registration 1', 'cck_reg1_status'),
+            ('reg2', 'Registration 2', 'cck_reg2_status'), ('facility', 'Facility', 'cck_fac_status'),
+            ('nehad', 'Nehad timetable', 'cck_nehad_status'), ('admin', 'Admin', NULL)),
+          log AS (
+            SELECT LOWER(json_extract(l.value, '$.portal')) AS portal, json_extract(l.value, '$.timestamp') AS ts
+            FROM shared_state s, json_each(s.value) l WHERE s.key = 'cck_audit_log_v3'
+            UNION ALL SELECT LOWER(portal), created_at FROM audit_log)
+          SELECT p.label,
+            COALESCE((SELECT json_extract(value, '$.' || ?) FROM shared_state WHERE key = p.status_key),
+              CASE WHEN p.status_key IS NULL THEN 'approves' ELSE 'not submitted' END),
+            (SELECT COUNT(*) FROM log WHERE log.portal = p.portal),
+            COALESCE((SELECT MAX(ts) FROM log WHERE log.portal = p.portal), '')
+          FROM p`,
+    params: ['semKey'],
+  },
+};
+
+// Spreadsheet programs run cells that start with = + - or @; prefix them so a value
+// typed into the system can never become a formula in a downloaded report.
+export function csvCell(v) {
+  if (v === null || v === undefined) return '';
+  let t = String(v);
+  if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t;
+  return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
+
+export function toCsv(columns, rows) {
+  return [columns, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+async function listReports(request, env) {
+  await requireSession(request, env, 'admin');
+  return json({ reports: Object.entries(REPORTS).map(([id, r]) => ({ id, title: r.title, module: r.module, description: r.description })) });
+}
+
+async function runReport(request, env, id, url) {
+  await requireSession(request, env, 'admin');
+  const r = Object.prototype.hasOwnProperty.call(REPORTS, id) ? REPORTS[id] : null;
+  if (!r) throw new HttpError(404, 'Unknown report');
+  const sem = await enrollmentSemester(env);
+  const started = Date.now();
+  const values = { semId: sem.id, semKey: sem.semester_key || 'spring2026' };
+  const params = (r.params || []).map((p) => values[p]);
+  const stmt = env.DB.prepare(r.sql);
+  const rows = await (params.length ? stmt.bind(...params) : stmt).raw();
+  const ms = Date.now() - started;
+  const generated = new Date().toISOString();
+  if (url.searchParams.get('format') === 'csv') {
+    return new Response(toCsv(r.columns, rows), { headers: {
+      'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store',
+      'content-disposition': `attachment; filename="cck-${id}-${generated.slice(0, 10)}.csv"` } });
+  }
+  return json({ id, title: r.title, module: r.module, description: r.description, semester: r.params ? sem.semester_key : null,
+    columns: r.columns, rows, generated_at: generated, query_ms: ms });
+}
+
 // ---------------------------------------------------------------- router
 
 async function handleApi(request, env, url) {
@@ -877,6 +1028,9 @@ async function handleApi(request, env, url) {
   if (path === '/api/query' && m === 'POST') return runQuery(request, env);
   if (path === '/api/admin/delete-all' && m === 'POST') return deleteAllData(request, env);
   if (path === '/api/admin/import' && m === 'POST') return importData(request, env);
+  if (path === '/api/reports' && m === 'GET') return listReports(request, env);
+  const rp = path.match(/^\/api\/reports\/([a-z-]{1,40})$/);
+  if (rp && m === 'GET') return runReport(request, env, rp[1], url);
   throw new HttpError(404, 'Not found');
 }
 

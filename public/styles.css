@@ -3407,3 +3407,38 @@ html, body {
 .section-sub { font-size: 11px; color: #4B5563; margin-top: 2px; }
 .changed-row td { background: #FFFBEB !important; }
 
+
+/* ---------- System Reports (admin) ---------- */
+.rp-wrap { display: flex; flex-direction: column; gap: 16px; }
+.rp-intro { margin: 0; color: #374151; font-size: 14px; }
+.rp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.rp-card { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid #D1D5DB;
+  border-radius: 10px; background: #fff; cursor: pointer; font: inherit; color: #111827; transition: border-color .15s, box-shadow .15s; }
+.rp-card:hover, .rp-card:focus-visible { border-color: #1B5E20; box-shadow: 0 0 0 3px rgba(27, 94, 32, .15); outline: none; }
+.rp-card.rp-active { border-color: #1B5E20; background: #F0F7F1; }
+.rp-card-title { font-weight: 700; font-size: 14px; }
+.rp-card-module { font-size: 12px; color: #4B5563; }
+.rp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rp-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid #1B5E20; background: #1B5E20; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.rp-btn-ghost { background: #fff; color: #1B5E20; }
+.rp-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rp-status { font-size: 13px; color: #374151; }
+.rp-status.rp-ok { color: #166534; }
+.rp-status.rp-err { color: #B91C1C; }
+.rp-output { background: #fff; border: 1px solid #E5E7EB; border-radius: 10px; padding: 18px; }
+.rp-head h2 { margin: 0 0 4px; font-size: 18px; color: #1B5E20; }
+.rp-desc { margin: 0 0 4px; font-size: 14px; color: #374151; }
+.rp-meta { margin: 0 0 12px; font-size: 12px; color: #4B5563; }
+.rp-table-wrap { overflow: auto; max-height: 60vh; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rp-table th { position: sticky; top: 0; background: #1B5E20; color: #fff; text-align: left; padding: 8px 10px; font-weight: 600; }
+.rp-table td { padding: 7px 10px; border-bottom: 1px solid #E5E7EB; color: #111827; }
+.rp-table tbody tr:nth-child(even) td { background: #F9FAFB; }
+.rp-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+@media print {
+  body.rp-printing * { visibility: hidden !important; }
+  body.rp-printing #rp-output, body.rp-printing #rp-output * { visibility: visible !important; }
+  body.rp-printing #rp-output { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  body.rp-printing .rp-table-wrap { max-height: none; overflow: visible; }
+  body.rp-printing .rp-table th { background: #1B5E20 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

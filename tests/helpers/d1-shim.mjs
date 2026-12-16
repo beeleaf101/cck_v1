@@ -36,6 +36,12 @@ class Statement {
   async all() {
     return { results: this._stmt().all(...this.params).map((r) => ({ ...r })), success: true, meta: {} };
   }
+  async raw() {
+    const st = this._stmt();
+    st.setReturnArrays?.(true);
+    if (st.setReturnArrays) return st.all(...this.params);
+    return st.all(...this.params).map((r) => Object.values(r));
+  }
   async run() {
     const info = this._stmt().run(...this.params);
     return { success: true, meta: { changes: Number(info.changes), last_row_id: Number(info.lastInsertRowid) } };

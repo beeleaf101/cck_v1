@@ -1,11 +1,11 @@
 {
- "run": "2026-11-28 13:43 +03",
+ "run": "2026-12-16 20:07 +03",
  "overall": "complete-passed",
  "suites": [
   {
    "suite": "Unit + integration + security",
    "tool": "Node.js test runner",
-   "checks": 63,
+   "checks": 72,
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -13,10 +13,10 @@
   {
    "suite": "Code coverage (server)",
    "tool": "node --experimental-test-coverage",
-   "checks": "90.74% lines",
+   "checks": "92.37% lines",
    "failed": 0,
    "status": "Complete \u2013 Passed",
-   "note": "83.49% branches"
+   "note": "85.4% branches"
   },
   {
    "suite": "Code quality",
@@ -69,7 +69,7 @@
   {
    "suite": "End-to-end workflow",
    "tool": "Playwright (Chromium)",
-   "checks": 51,
+   "checks": 55,
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -77,7 +77,7 @@
   {
    "suite": "Every button, every screen",
    "tool": "Playwright crawl",
-   "checks": "457 clicks / 41 screens",
+   "checks": "467 clicks / 42 screens",
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -85,7 +85,7 @@
   {
    "suite": "Accessibility (WCAG 2.1 AA)",
    "tool": "axe-core 4",
-   "checks": "20 screens",
+   "checks": "21 screens",
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -96,7 +96,7 @@
    "checks": "600 requests",
    "failed": 0,
    "status": "Complete \u2013 Passed",
-   "note": "267.1 req/s"
+   "note": "227.9 req/s"
   }
  ]
 }

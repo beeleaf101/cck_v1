@@ -1,5 +1,5 @@
 {
- "pages": 20,
+ "pages": 21,
  "critical_or_serious_elements": 0,
  "by_rule": [],
  "pages_detail": [
@@ -41,6 +41,10 @@
   },
   {
    "page": "admin / advising",
+   "violations": []
+  },
+  {
+   "page": "admin / reports",
    "violations": []
   },
   {

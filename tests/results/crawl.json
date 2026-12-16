@@ -33,6 +33,10 @@
    "buttons_seen": 4
   },
   {
+   "screen": "admin/reports",
+   "buttons_seen": 11
+  },
+  {
    "screen": "admin/portal-review",
    "buttons_seen": 11
   },
@@ -166,8 +170,8 @@
   }
  ],
  "errors": [],
- "clicked": 457,
- "skipped": 90,
+ "clicked": 467,
+ "skipped": 91,
  "downloads": [
   {
    "where": "admin",
@@ -175,7 +179,7 @@
   },
   {
    "where": "admin",
-   "file": "CCK_Students_2026-11-28.csv"
+   "file": "CCK_Students_2026-12-16.csv"
   },
   {
    "where": "admin",
@@ -183,15 +187,7 @@
   },
   {
    "where": "admin",
-   "file": "CCK_Students_2026-11-28.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
+   "file": "CCK_Students_2026-12-16.csv"
   },
   {
    "where": "admin",
@@ -208,6 +204,22 @@
   {
    "where": "admin",
    "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "cck-portal-approvals-2026-12-16.csv"
   },
   {
    "where": "admin",
