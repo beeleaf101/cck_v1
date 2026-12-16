@@ -873,7 +873,7 @@ const REPORTS = {
     title: 'Student status and academic standing report',
     module: 'Student management (Admin, Student Hub)',
     description: 'Students by programme and status with average CGPA and the number below 2.0 (academic probation).',
-    columns: ['Programme', 'Status', 'Students', 'Average CGPA', 'Below 2.0', 'Below 2.0 %'],
+    columns: ['Programme', 'Status', 'Students', 'Average CGPA', 'Below 2.0', 'Below 2.0 % (of those with a CGPA)'],
     sql: `SELECT COALESCE(NULLIF(TRIM(major), ''), 'Not recorded'), COALESCE(status, 'active'), COUNT(*),
             ROUND(AVG(cgpa), 2), SUM(CASE WHEN cgpa < 2 THEN 1 ELSE 0 END),
             ROUND(100.0 * SUM(CASE WHEN cgpa < 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(cgpa), 0), 1)
@@ -892,7 +892,9 @@ const REPORTS = {
               / NULLIF(SUM(CASE WHEN grade GLOB '[ABCDF]*' THEN 1 ELSE 0 END), 0), 1),
             SUM(CASE WHEN verification = 'unverified' THEN 1 ELSE 0 END)
           FROM historical_grades GROUP BY semester_label
-          ORDER BY MIN(COALESCE(semester_id, '')), semester_label`,
+          ORDER BY SUBSTR(semester_label, INSTR(semester_label, ' ') + 1),
+            CASE SUBSTR(semester_label, 1, INSTR(semester_label, ' ') - 1) WHEN 'Fall' THEN 1 WHEN 'Spring' THEN 2 WHEN 'Summer' THEN 3 ELSE 4 END,
+            semester_label`,
   },
   'instructor-workload': {
     title: 'Instructor workload report',
@@ -951,6 +953,8 @@ const REPORTS = {
           log AS (
             SELECT LOWER(json_extract(l.value, '$.portal')) AS portal, json_extract(l.value, '$.timestamp') AS ts
             FROM shared_state s, json_each(s.value) l WHERE s.key = 'cck_audit_log_v3'
+            UNION ALL SELECT LOWER(json_extract(n.value, '$.portal')), json_extract(n.value, '$.timestamp')
+            FROM shared_state s, json_each(s.value) n WHERE s.key = 'cck_admin_notifications'
             UNION ALL SELECT LOWER(portal), created_at FROM audit_log)
           SELECT p.label,
             COALESCE((SELECT json_extract(value, '$.' || ?) FROM shared_state WHERE key = p.status_key),
