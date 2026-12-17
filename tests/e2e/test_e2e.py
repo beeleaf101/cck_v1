@@ -117,6 +117,29 @@ def run():
               folded and short == 4 and opened and visible_links == 7, [folded, short, visible_links])
         ad.click('.nav-group[data-group="analysis"] .nav-group-toggle'); ad.wait_for_timeout(300)
         ad.screenshot(path=str(SHOTS / 'admin-home.png'))
+        # page headers, layout and the small-screen menu
+        names = {'dashboard': 'Home', 'students': 'Student Management', 'allocation': 'Course Allocation', 'timetable': 'Timetable Generation',
+                 'instructors': 'Instructor Management', 'analytics': 'Reports & Analytics', 'predictions': 'Enrollment Predictions',
+                 'advising': 'Course Advising', 'reports': 'System Reports', 'portal-review': 'Portal Review'}
+        wrong, sideways = [], []
+        ad.set_viewport_size({'width': 1180, 'height': 820})
+        for sec, title in names.items():
+            open_section(ad, sec); ad.wait_for_timeout(900)
+            got = ad.inner_text('#admin-page-title').strip()
+            if got != title: wrong.append((sec, got))
+            if ad.evaluate("document.querySelector('.admin-content').scrollWidth > document.querySelector('.admin-content').clientWidth + 2"): sideways.append(sec)
+        check('E2E-40', 'Every page shows its own title and breadcrumb', not wrong and ad.inner_text('#cg-crumb').startswith('Home'), wrong)
+        check('E2E-41', 'No page scrolls sideways on a 1180-pixel screen', not sideways, sideways)
+        inside = ad.evaluate("!!document.querySelector('.admin-sidebar #db-status-container') && !!document.querySelector('.admin-sidebar #admin-logout')")
+        check('E2E-42', 'Connection status and Logout sit in the menu, not over the page', inside)
+        ad.set_viewport_size({'width': 820, 'height': 900}); ad.wait_for_timeout(400)
+        hidden = not ad.is_visible('.nav-link[data-section="students"]') or ad.evaluate("document.querySelector('.admin-sidebar').getBoundingClientRect().right <= 0")
+        ad.click('#cg-menu-btn'); ad.wait_for_timeout(400)
+        shown = ad.evaluate("document.querySelector('.admin-sidebar').getBoundingClientRect().left >= 0")
+        ad.click('.nav-link[data-section="students"]'); ad.wait_for_timeout(600)
+        closed = ad.evaluate("!document.body.classList.contains('cg-nav-open')")
+        check('E2E-43', 'On a small screen the menu opens with the menu button and closes after choosing a page', hidden and shown and closed, [hidden, shown, closed])
+        ad.set_viewport_size({'width': 1440, 'height': 900}); open_section(ad, 'dashboard'); ad.wait_for_timeout(600)
         # System Reports: six server-side reports, each with rows, and a CSV download
         open_section(ad, 'reports'); ad.wait_for_selector('#rp-cards [data-report]', timeout=8000)
         ids = ad.eval_on_selector_all('#rp-cards [data-report]', 'els => els.map(e => e.dataset.report)')

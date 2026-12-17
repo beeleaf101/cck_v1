@@ -1,5 +1,5 @@
 {
- "run": "2026-12-17 17:43 +03",
+ "run": "2026-12-17 18:16 +03",
  "overall": "complete-passed",
  "suites": [
   {
@@ -69,7 +69,7 @@
   {
    "suite": "End-to-end workflow",
    "tool": "Playwright (Chromium)",
-   "checks": 74,
+   "checks": 78,
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -96,7 +96,7 @@
    "checks": "600 requests",
    "failed": 0,
    "status": "Complete \u2013 Passed",
-   "note": "216.5 req/s"
+   "note": "199.9 req/s"
   }
  ]
 }

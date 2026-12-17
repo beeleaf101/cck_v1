@@ -122,6 +122,30 @@
    "detail": "[True, 4, 7]"
   },
   {
+   "id": "E2E-40",
+   "check": "Every page shows its own title and breadcrumb",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "id": "E2E-41",
+   "check": "No page scrolls sideways on a 1180-pixel screen",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "id": "E2E-42",
+   "check": "Connection status and Logout sit in the menu, not over the page",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "E2E-43",
+   "check": "On a small screen the menu opens with the menu button and closes after choosing a page",
+   "pass": true,
+   "detail": "[True, True, True]"
+  },
+  {
    "id": "E2E-28",
    "check": "System Reports lists six reports, one per module",
    "pass": true,
@@ -447,15 +471,15 @@
   }
  ],
  "timings_ms": {
-  "login_page_load_ms": 1029,
-  "admin_login_to_dashboard_ms": 1571,
-  "hod_login_ms": 2353,
-  "reg1_login_ms": 2401,
-  "reg2_login_ms": 2363,
-  "facility_login_ms": 2370,
-  "student_hub_load_ms": 926
+  "login_page_load_ms": 795,
+  "admin_login_to_dashboard_ms": 1556,
+  "hod_login_ms": 2128,
+  "reg1_login_ms": 2418,
+  "reg2_login_ms": 2349,
+  "facility_login_ms": 2358,
+  "student_hub_load_ms": 914
  },
  "page_errors": [],
- "passed": 74,
+ "passed": 78,
  "failed": 0
 }

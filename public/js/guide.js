@@ -35,7 +35,7 @@
   function css() {
     if (document.getElementById('cck-guide-css')) return;
     var l = document.createElement('link');
-    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217';
+    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217b';
     document.head.appendChild(l);
   }
   function store(k, v) {
@@ -189,6 +189,50 @@
     return waiting;
   }
 
+
+  // ------------------------------------------------------------ admin: page header (title, breadcrumb, icon)
+  var PAGE = {
+    dashboard: ['Home', 'Start here', 'home', 'g'],
+    students: ['Student Management', 'Daily work', 'students', ''],
+    'portal-review': ['Portal Review', 'Daily work', 'approve', 'g'],
+    reports: ['System Reports', 'Daily work', 'reports', 'g'],
+    allocation: ['Course Allocation', 'More tools \u203a Scheduling', 'schedule', ''],
+    timetable: ['Timetable Generation', 'More tools \u203a Scheduling', 'schedule', 'g'],
+    instructors: ['Instructor Management', 'More tools \u203a Scheduling', 'students', ''],
+    analytics: ['Reports & Analytics', 'More tools \u203a Analysis and advising', 'reports', ''],
+    predictions: ['Enrollment Predictions', 'More tools \u203a Analysis and advising', 'predict', 'g'],
+    advising: ['Course Advising', 'More tools \u203a Analysis and advising', 'advising', ''],
+  };
+  function headerTick() {
+    var active = document.querySelector('.nav-link.active');
+    if (!active) return;
+    var P = PAGE[active.dataset.section];
+    if (!P) return;
+    var t = document.getElementById('admin-page-title');
+    if (t && t.textContent !== P[0]) t.textContent = P[0];
+    var c = document.getElementById('cg-crumb');
+    var crumb = P[1] === 'Start here' ? 'CCK Student Information System' : 'Home \u203a ' + P[1];
+    if (c && c.dataset.v !== crumb) { c.dataset.v = crumb; c.textContent = crumb; }
+    var ic = document.getElementById('cg-page-icon');
+    if (ic && ic.dataset.v !== P[2] + P[3]) { ic.dataset.v = P[2] + P[3]; ic.className = 'cg-page-icon' + (P[3] ? ' ' + P[3] : ''); ic.innerHTML = svg(P[2] === 'home' ? 'home' : P[2]); }
+    if (document.title.indexOf(P[0]) !== 0) document.title = P[0] + ' \u2013 CCK SIS';
+    // keep the connection badge in the sidebar, where it cannot cover the page
+    var slot = document.getElementById('cg-status-slot'), badge = document.getElementById('db-status-container');
+    if (slot && badge && badge.parentNode !== slot) slot.appendChild(badge);
+  }
+  function mobileMenu() {
+    var b = document.getElementById('cg-menu-btn');
+    if (!b || b.dataset.ready) return;
+    b.dataset.ready = '1';
+    var set = function (open) { document.body.classList.toggle('cg-nav-open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    b.addEventListener('click', function () { set(!document.body.classList.contains('cg-nav-open')); });
+    document.addEventListener('click', function (e) {
+      if (!document.body.classList.contains('cg-nav-open')) return;
+      if (e.target.closest('.nav-link') || (!e.target.closest('.admin-sidebar') && !e.target.closest('#cg-menu-btn'))) set(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  }
+
   // ------------------------------------------------------------ admin: home page
   var ICON = {
     students: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -198,6 +242,7 @@
     advising: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
     predict: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
     arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   };
   function svg(name, cls) {
     return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
@@ -322,6 +367,8 @@
   function adminTick() {
     // dashboard workflow tracker
     navGroups();
+    mobileMenu();
+    headerTick();
     var waiting = navTick();
     var dash = document.getElementById('section-dashboard');
     if (dash && dash.offsetParent !== null && dash.querySelector('.admin-stats-grid')) {
@@ -382,6 +429,11 @@
       loginHelp();
       adminTick();
       setInterval(adminTick, 1000);
+      // correct the page title at once whenever other code changes it
+      var tt = document.getElementById('admin-page-title');
+      if (tt && window.MutationObserver) new MutationObserver(function () { headerTick(); }).observe(tt, { childList: true, characterData: true, subtree: true });
+      var nav = document.querySelector('.admin-nav');
+      if (nav) nav.addEventListener('click', function () { setTimeout(headerTick, 0); });
       // build the home page in the same frame the dashboard is drawn, so nothing jumps
       var d = document.getElementById('section-dashboard');
       if (d && window.MutationObserver) {
