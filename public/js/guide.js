@@ -382,6 +382,13 @@
       loginHelp();
       adminTick();
       setInterval(adminTick, 1000);
+      // build the home page in the same frame the dashboard is drawn, so nothing jumps
+      var d = document.getElementById('section-dashboard');
+      if (d && window.MutationObserver) {
+        var busy = false;
+        new MutationObserver(function () { if (busy) return; busy = true; try { adminTick(); } finally { busy = false; } })
+          .observe(d, { childList: true });
+      }
       window.addEventListener('storage', function () { var h = document.getElementById('cck-workflow-card'); if (h) h.dataset.sig = ''; });
     } else {
       portalBar();

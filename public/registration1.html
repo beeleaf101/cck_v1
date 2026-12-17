@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <script src="js/cck-store.js"></script>
 <script src="js/a11y.js" defer></script>
 <script src="js/guide.js" data-portal="reg1" defer></script>
@@ -193,6 +194,7 @@ body{background:#F3F4F6;overflow:hidden;}
 
     <!-- MAIN CONTENT -->
     <main class="portal-content">
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0">Registration 1 portal – course credits and sections</h1>
 
       <!-- Stats row -->
       <div class="portal-stats">
@@ -215,7 +217,7 @@ body{background:#F3F4F6;overflow:hidden;}
       <div id="sec-courses">
         <div class="portal-table-wrap">
           <div class="portal-table-header">
-            <div><h3>Course Catalog</h3><div class="section-sub">Edit credits then press Save — syncs to database</div></div>
+            <div><h2 class="portal-h3">Course Catalog</h2><div class="section-sub">Edit credits then press Save — syncs to database</div></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <div class="portal-search-bar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -263,7 +265,7 @@ body{background:#F3F4F6;overflow:hidden;}
       <div id="sec-changes" style="display:none">
         <div class="portal-table-wrap">
           <div class="portal-table-header">
-            <div><h3>Pending Changes</h3><div class="section-sub">Save or discard each change</div></div>
+            <div><h2 class="portal-h3">Pending Changes</h2><div class="section-sub">Save or discard each change</div></div>
             <div style="display:flex;gap:8px">
               <button class="btn-save-portal" onclick="saveAll()">Save All</button>
               <button class="btn-secondary-portal" onclick="discardAll()">Discard All</button>

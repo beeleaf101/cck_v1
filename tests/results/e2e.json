@@ -447,13 +447,13 @@
   }
  ],
  "timings_ms": {
-  "login_page_load_ms": 824,
-  "admin_login_to_dashboard_ms": 1552,
-  "hod_login_ms": 2361,
-  "reg1_login_ms": 2399,
-  "reg2_login_ms": 2353,
-  "facility_login_ms": 2356,
-  "student_hub_load_ms": 913
+  "login_page_load_ms": 815,
+  "admin_login_to_dashboard_ms": 1559,
+  "hod_login_ms": 2401,
+  "reg1_login_ms": 2338,
+  "reg2_login_ms": 2397,
+  "facility_login_ms": 2346,
+  "student_hub_load_ms": 899
  },
  "page_errors": [],
  "passed": 74,

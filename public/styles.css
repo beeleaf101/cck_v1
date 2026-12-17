@@ -3331,7 +3331,7 @@ html, body {
     padding: 14px 18px; border-bottom: 1px solid #F3F4F6;
     flex-wrap: wrap; gap: 10px;
 }
-.portal-table-header h3 { font-size: 14px; font-weight: 700; color: #111827; margin: 0; }
+.portal-table-header h3, .portal-table-header .portal-h3 { font-size: 14px; font-weight: 700; color: #111827; margin: 0; }
 .portal-table {
     width: 100%; border-collapse: collapse; font-size: 13px;
 }
