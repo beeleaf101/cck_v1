@@ -484,7 +484,11 @@
       var tt = document.getElementById('admin-page-title');
       if (tt && window.MutationObserver) new MutationObserver(function () { headerTick(); }).observe(tt, { childList: true, characterData: true, subtree: true });
       var nav = document.querySelector('.admin-nav');
-      if (nav) nav.addEventListener('click', function () { setTimeout(headerTick, 0); });
+      if (nav) nav.addEventListener('click', function (e) {
+        setTimeout(headerTick, 0);
+        // a new page starts at the top, not where the last page was scrolled to
+        if (e.target.closest('.nav-link')) setTimeout(function () { window.scrollTo(0, 0); var c = document.querySelector('.admin-content'); if (c) c.scrollTop = 0; }, 0);
+      });
       // build the home page in the same frame the dashboard is drawn, so nothing jumps
       var d = document.getElementById('section-dashboard');
       if (d && window.MutationObserver) {
