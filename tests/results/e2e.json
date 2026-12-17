@@ -321,9 +321,9 @@
   },
   {
    "id": "E2E-39",
-   "check": "The Portal Review menu item shows 5 approvals waiting",
+   "check": "The Portal Review menu item shows one badge with 5 approvals waiting",
    "pass": true,
-   "detail": "5"
+   "detail": "['5']"
   },
   {
    "id": "E2E-33",
@@ -447,13 +447,13 @@
   }
  ],
  "timings_ms": {
-  "login_page_load_ms": 815,
-  "admin_login_to_dashboard_ms": 1559,
-  "hod_login_ms": 2401,
-  "reg1_login_ms": 2338,
-  "reg2_login_ms": 2397,
-  "facility_login_ms": 2346,
-  "student_hub_load_ms": 899
+  "login_page_load_ms": 1029,
+  "admin_login_to_dashboard_ms": 1571,
+  "hod_login_ms": 2353,
+  "reg1_login_ms": 2401,
+  "reg2_login_ms": 2363,
+  "facility_login_ms": 2370,
+  "student_hub_load_ms": 926
  },
  "page_errors": [],
  "passed": 74,
