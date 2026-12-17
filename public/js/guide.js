@@ -35,7 +35,7 @@
   function css() {
     if (document.getElementById('cck-guide-css')) return;
     var l = document.createElement('link');
-    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217b';
+    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217c';
     document.head.appendChild(l);
   }
   function store(k, v) {
@@ -213,6 +213,9 @@
     var c = document.getElementById('cg-crumb');
     var crumb = P[1] === 'Start here' ? 'CCK Student Information System' : 'Home \u203a ' + P[1];
     if (c && c.dataset.v !== crumb) { c.dataset.v = crumb; c.textContent = crumb; }
+    var hd = document.querySelector('.admin-header');
+    var tone = active.dataset.section === 'dashboard' ? 'plain' : (P[3] ? 'green' : 'red');
+    if (hd && hd.dataset.tone !== tone) hd.dataset.tone = tone;
     var ic = document.getElementById('cg-page-icon');
     if (ic && ic.dataset.v !== P[2] + P[3]) { ic.dataset.v = P[2] + P[3]; ic.className = 'cg-page-icon' + (P[3] ? ' ' + P[3] : ''); ic.innerHTML = svg(P[2] === 'home' ? 'home' : P[2]); }
     if (document.title.indexOf(P[0]) !== 0) document.title = P[0] + ' \u2013 CCK SIS';

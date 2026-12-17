@@ -1,0 +1,176 @@
+/* CCK SIS – light modern theme for every page (admin, five staff portals, Student Hub, login).
+   White sidebar with CCK red accents, soft grey background, coloured page banners, big rounded cards.
+   Loaded last on each page so it wins over the older page styles. */
+:root {
+  --L-red: #B91C1C; --L-red-d: #8F1414; --L-red-l: #FEF2F2; --L-red-m: #FDE2E2;
+  --L-green: #1B5E20; --L-green-l: #ECFDF3;
+  --L-ink: #111827; --L-ink2: #374151; --L-muted: #6B7280; --L-line: #E6E8EC; --L-bg: #F5F6F8;
+  --L-card-shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 12px -6px rgba(16,24,40,.08);
+}
+body { background: var(--L-bg) !important; }
+
+/* =====================================================================
+   SIDEBARS – one white design for every page
+   ===================================================================== */
+.admin-sidebar, .portal-sidebar, .sb, aside.sidebar {
+  background: #fff !important; color: var(--L-ink2) !important; border-right: 1px solid var(--L-line) !important;
+  box-shadow: 1px 0 0 rgba(16,24,40,.02);
+}
+/* brand blocks */
+.sidebar-logo, .portal-sidebar-brand, .sb-brand { border-bottom: 1px solid var(--L-line) !important; }
+.sidebar-brand h2, .portal-sidebar-brand-name, .sb-brand h2, .sb-logo-txt { color: var(--L-ink) !important; }
+.sidebar-brand span, .portal-sidebar-brand-role, .sb-brand p, .sb-logo-txt span { color: var(--L-red) !important; font-weight: 600 !important; }
+.sidebar-logo img, .portal-sidebar-brand img { background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--L-line); padding: 2px; }
+.sb-mark, .sb-logo-icon, .lmark, .login-logo-icon { box-shadow: inset 0 0 0 1px var(--L-line); }
+/* users */
+.portal-sidebar-user, .sb-user { border-bottom: 1px solid var(--L-line) !important; }
+.portal-sidebar-user-name, .sb-uname, .sb-av-name { color: var(--L-ink) !important; }
+.portal-sidebar-user-role, .sb-urole, .sb-av-id { color: var(--L-muted) !important; }
+.sb-avatar { background: var(--L-bg) !important; border: 1px solid var(--L-line); }
+.sb-av { color: #fff; }
+/* section labels */
+.nav-group-label, .portal-nav-section, .nav-submit-section, .sb-sec, .sb-section { color: #5B6472 !important; }
+.nav-group-label::after { background: var(--L-line) !important; }
+/* links */
+.nav-link, .portal-nav-link, .sb .sb-link, aside.sidebar .sb-link, .nav-group-toggle {
+  color: var(--L-ink2) !important; border-radius: 10px !important; border-left: 0 !important; position: relative;
+}
+.portal-nav-link, .sb .sb-link, aside.sidebar .sb-link { margin: 1px 8px; width: calc(100% - 16px) !important; padding: 9px 12px !important; font-size: 13px !important; }
+.nav-link svg, .portal-nav-link svg, .sb-link svg { color: #6B7280; opacity: 1 !important; }
+.nav-link:hover, .portal-nav-link:hover, .sb .sb-link:hover, aside.sidebar .sb-link:hover, .nav-group-toggle:hover, .nav-group-toggle:focus-visible {
+  background: #F3F4F6 !important; color: var(--L-ink) !important;
+}
+.nav-link.active, .portal-nav-link.active, .sb .sb-link.on, aside.sidebar .sb-link.active {
+  background: var(--L-red-l) !important; color: var(--L-red) !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px var(--L-red-m) !important;
+}
+.nav-link.active::before, .portal-nav-link.active::before, .sb .sb-link.on::before, aside.sidebar .sb-link.active::before {
+  content: ''; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--L-red);
+}
+.nav-link.active svg, .portal-nav-link.active svg, .sb .sb-link.on svg, aside.sidebar .sb-link.active svg { color: var(--L-red) !important; }
+.nav-group.open { background: transparent !important; }
+.nav-group-items { border-left-color: var(--L-red-m) !important; }
+/* footers */
+.cg-side-foot, .portal-sidebar-footer, .sb-foot, .sb-bottom { border-top: 1px solid var(--L-line) !important; }
+.cg-user-text strong { color: var(--L-ink) !important; }
+.cg-user-text span { color: var(--L-muted) !important; }
+.cg-side-foot .btn-logout-admin, .btn-portal-logout, .logout-btn, .sb-logout {
+  background: #fff !important; color: var(--L-red) !important; border: 1px solid var(--L-line) !important; border-radius: 10px !important;
+  justify-content: center; padding: 9px 12px !important; margin: 4px 8px; width: calc(100% - 16px) !important; font-weight: 600 !important;
+}
+.cg-side-foot .btn-logout-admin { margin: 0; width: 100% !important; }
+.cg-side-foot .btn-logout-admin:hover, .btn-portal-logout:hover, .logout-btn:hover, .sb-logout:hover { background: var(--L-red-l) !important; border-color: var(--L-red-m) !important; }
+.btn-portal-logout svg, .logout-btn svg { opacity: 1 !important; }
+.portal-sidebar-db.offline, .portal-sidebar-bottom.offline { color: var(--L-muted) !important; }
+
+/* =====================================================================
+   ADMIN – coloured page banner instead of a plain header
+   ===================================================================== */
+.admin-content { background: var(--L-bg) !important; }
+.admin-header {
+  position: relative !important; margin: 18px 24px 0; border-radius: 18px; border: 0 !important; padding: 20px 24px !important; color: #fff;
+  background: radial-gradient(700px 200px at 100% 0%, rgba(255,255,255,.14), transparent 60%),
+              linear-gradient(120deg, #C62828 0%, #B91C1C 45%, #7F1D1D 100%) !important;
+  box-shadow: 0 14px 30px -18px rgba(127,29,29,.75); backdrop-filter: none !important;
+}
+.admin-header[data-tone="green"] {
+  background: radial-gradient(700px 200px at 100% 0%, rgba(255,255,255,.14), transparent 60%),
+              linear-gradient(120deg, #2E7D32 0%, #1B5E20 50%, #0F3D17 100%) !important;
+  box-shadow: 0 14px 30px -18px rgba(15,61,23,.8);
+}
+.admin-header[data-tone="plain"] { background: #fff !important; color: var(--L-ink); box-shadow: var(--L-card-shadow); border: 1px solid var(--L-line) !important; }
+.admin-header:not([data-tone="plain"]) .admin-header-left h1, .admin-header:not([data-tone="plain"]) #admin-page-subtitle { color: #fff !important; }
+.admin-header:not([data-tone="plain"]) #admin-page-subtitle { opacity: .9; }
+.admin-header:not([data-tone="plain"]) .cg-crumb { color: rgba(255,255,255,.8) !important; }
+.admin-header:not([data-tone="plain"]) .cg-page-icon { background: rgba(255,255,255,.16) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25) !important; }
+.admin-header .admin-header-left h1 { font-size: 24px !important; }
+.admin-header:not([data-tone="plain"]) .semester-selector, .admin-header:not([data-tone="plain"]) .admin-header-right .btn-icon {
+  background: rgba(255,255,255,.14) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.28) !important;
+}
+.admin-header:not([data-tone="plain"]) .semester-selector select, .admin-header:not([data-tone="plain"]) .semester-selector svg { color: #fff !important; background: transparent !important; }
+.admin-header:not([data-tone="plain"]) .semester-selector option { color: var(--L-ink); }
+.admin-header:not([data-tone="plain"]) .admin-header-right .btn-icon svg { color: #fff !important; stroke: #fff; }
+.admin-header:not([data-tone="plain"]) .admin-header-right .btn-icon:hover { background: rgba(255,255,255,.26) !important; }
+.cg-menu-btn { background: rgba(255,255,255,.16) !important; color: #fff !important; border-color: rgba(255,255,255,.3) !important; }
+.admin-header[data-tone="plain"] .cg-menu-btn { background: #fff !important; color: var(--L-ink) !important; border-color: var(--L-line) !important; }
+
+/* big rounded cards everywhere */
+.admin-section div[style*="box-shadow: var(--shadow-sm)"], .admin-stat-card, .admin-table-card, .rp-output, .cg-flow, .cg-tile, .rp-card,
+.portal-stat-card, .portal-table-wrap, .card, .tt-card, .main .panel {
+  border-radius: 16px !important; border: 1px solid var(--L-line) !important; box-shadow: var(--L-card-shadow) !important; background: #fff;
+}
+.admin-stat-card { padding: 20px 22px !important; }
+
+/* =====================================================================
+   STAFF PORTALS – the "Your task" bar becomes the coloured page banner
+   ===================================================================== */
+.portal-content, .sb ~ .main, #app > .main { background: var(--L-bg) !important; }
+.portal-content { padding: 22px 26px !important; }
+.cg-bar {
+  border: 0 !important; border-radius: 18px !important; color: #fff !important; padding: 20px 24px !important;
+  background: radial-gradient(700px 200px at 100% 0%, rgba(255,255,255,.14), transparent 60%),
+              linear-gradient(120deg, #C62828 0%, #B91C1C 45%, #7F1D1D 100%) !important;
+  box-shadow: 0 14px 30px -18px rgba(127,29,29,.75) !important;
+}
+.cg-bar .cg-eyebrow { color: #FECACA !important; }
+.cg-bar .cg-title { color: #fff !important; font-size: 20px !important; font-weight: 800 !important; }
+.cg-bar .cg-text { color: rgba(255,255,255,.9) !important; }
+.cg-bar .cg-steps li { background: rgba(255,255,255,.12) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+.cg-bar .cg-steps li .cg-dot { background: rgba(255,255,255,.25) !important; color: #fff !important; }
+.cg-bar .cg-steps li.cg-now { background: #fff !important; color: var(--L-red) !important; }
+.cg-bar .cg-steps li.cg-now .cg-dot { background: var(--L-red) !important; color: #fff !important; }
+.cg-bar .cg-steps li.cg-done .cg-dot { background: #fff !important; color: var(--L-green) !important; }
+.cg-bar .cg-pill { background: #fff !important; color: var(--L-ink) !important; }
+.cg-bar .cg-pill.cg-ok { color: var(--L-green) !important; }
+.cg-bar .cg-pill.cg-wait, .cg-bar .cg-pill.cg-warn { color: #92400E !important; }
+.cg-bar .cg-pill.cg-bad { color: var(--L-red) !important; }
+.cg-bar .cg-submit { background: #fff !important; color: var(--L-red) !important; }
+.cg-bar .cg-submit:hover { background: var(--L-red-l) !important; }
+.cg-bar .cg-toggle { color: #fff !important; border-color: rgba(255,255,255,.4) !important; background: transparent !important; }
+.cg-bar .cg-toggle:hover { background: rgba(255,255,255,.12) !important; }
+.portal-stat-card { padding: 18px 20px !important; }
+.portal-stat-value { font-size: 28px !important; }
+.portal-table th, .tbl th, table thead th { letter-spacing: .4px; }
+
+/* Nehad page titles become small, the banner says what to do */
+.main .ptitle { font-size: 22px; font-weight: 800; color: var(--L-ink); }
+
+/* =====================================================================
+   STUDENT HUB – light sidebar and light sign-in
+   ===================================================================== */
+aside.sidebar .sb-link.active { border-left-color: transparent !important; }
+#login-screen { background: linear-gradient(160deg, #FFF5F5 0%, #F5F6F8 45%, #EEF6EF 100%) !important; }
+#login-screen::before { background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(185,28,28,.10), transparent), radial-gradient(ellipse 60% 40% at 85% 85%, rgba(27,94,32,.10), transparent) !important; }
+.login-box { background: #fff !important; border: 1px solid var(--L-line) !important; box-shadow: 0 24px 50px -24px rgba(16,24,40,.25) !important; backdrop-filter: none !important; }
+.login-logo-txt, .login-title { color: var(--L-ink) !important; }
+.login-logo-txt span, .login-sub, .login-hint { color: var(--L-muted) !important; }
+.login-field label { color: var(--L-ink2) !important; }
+.login-field input { background: #fff !important; color: var(--L-ink) !important; border: 1px solid #D1D5DB !important; }
+.login-field input::placeholder { color: #6B7280 !important; }
+.login-err { color: var(--L-red) !important; }
+.topbar { position: relative !important; margin: 18px 24px 0; border-radius: 18px; border: 0 !important; padding: 20px 24px !important;
+  background: radial-gradient(700px 200px at 100% 0%, rgba(255,255,255,.14), transparent 60%), linear-gradient(120deg, #C62828 0%, #B91C1C 45%, #7F1D1D 100%) !important;
+  box-shadow: 0 14px 30px -18px rgba(127,29,29,.75); }
+.topbar .topbar-title { color: #fff !important; font-size: 22px !important; font-weight: 800 !important; }
+.topbar .topbar-sub { color: rgba(255,255,255,.88) !important; }
+.topbar #topbar-actions button, .topbar #topbar-actions a { background: #fff !important; color: #B91C1C !important; border-color: #fff !important; }
+
+/* Nehad sign-in */
+.lbox, .login-card { box-shadow: 0 24px 50px -24px rgba(16,24,40,.25) !important; border-radius: 18px !important; }
+
+/* =====================================================================
+   ADMIN LOGIN – softer background with brand colours
+   ===================================================================== */
+#login-page, .login-page, .login-container { background: linear-gradient(160deg, #FFF5F5 0%, #F5F6F8 45%, #EEF6EF 100%) !important; }
+.login-card { border: 1px solid var(--L-line) !important; }
+
+/* sidebar workflow button and status on the white sidebar (darker colours for contrast) */
+#btn-submit-admin { margin: 2px 8px !important; width: calc(100% - 16px) !important; border-radius: 10px !important; border-left: 0 !important; }
+#btn-submit-admin[data-status="draft"], #btn-submit-admin[data-status="resubmit"] { background: #ECFDF3 !important; color: #14532D !important; }
+#btn-submit-admin[data-status="draft"] .submit-icon, #btn-submit-admin[data-status="resubmit"] .submit-icon { stroke: #166534 !important; }
+#btn-submit-admin[data-status="submitted"] { background: #FEF3C7 !important; color: #78350F !important; }
+#btn-submit-admin[data-status="submitted"] .submit-icon { stroke: #92400E !important; }
+#btn-submit-admin[data-status="approved"] { background: #DBEAFE !important; color: #1E3A8A !important; }
+#btn-submit-admin[data-status="approved"] .submit-icon { stroke: #1E40AF !important; }
+#btn-submit-admin[data-status="rejected"] { background: #FEF2F2 !important; color: #7F1D1D !important; }
+#db-status, .portal-sidebar-db, .portal-sidebar-bottom { color: #4B5563 !important; }
+#db-status.online, .portal-sidebar-db.online, .portal-sidebar-bottom.online { color: #166534 !important; }
