@@ -2,7 +2,7 @@
  "screens": [
   {
    "screen": "admin/dashboard",
-   "buttons_seen": 64
+   "buttons_seen": 18
   },
   {
    "screen": "admin/students",
@@ -10,7 +10,7 @@
   },
   {
    "screen": "admin/portal-review",
-   "buttons_seen": 13
+   "buttons_seen": 18
   },
   {
    "screen": "admin/reports",
@@ -90,7 +90,7 @@
   },
   {
    "screen": "reg2/tab0",
-   "buttons_seen": 16
+   "buttons_seen": 15
   },
   {
    "screen": "facility/home",
@@ -170,16 +170,12 @@
   }
  ],
  "errors": [],
- "clicked": 540,
- "skipped": 91,
+ "clicked": 515,
+ "skipped": 75,
  "downloads": [
   {
    "where": "admin",
    "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Students_2026-12-17.csv"
   },
   {
    "where": "admin",

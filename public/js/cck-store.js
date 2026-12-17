@@ -8,7 +8,8 @@
 //   * before any other script runs, it loads the shared keys into localStorage
 //     (a synchronous request, so the existing page code finds its data as before);
 //   * every localStorage write to a shared key is sent to the server;
-//   * every 15 seconds, and when the tab gets focus, changes made by others are pulled in.
+//   * every 4 seconds while the tab is visible (and at once when it gets focus, or when another
+//     tab of this browser saves something), changes made by others are pulled in.
 // The server decides who may read or write what (for example, only the admin can approve).
 // Load this file first on every page, before cck_shared.js / app.js.
 (function () {
@@ -31,7 +32,9 @@
   }
 
   var session = { role: null, user_id: null };
-  var lastSync = 0;
+  var lastSync = 0, lastOk = 0, online = true;
+  var bc = null;
+  try { if (window.BroadcastChannel) bc = new BroadcastChannel('cck-store'); } catch (e) { bc = null; }
   var pending = {};      // key -> {value, remove}
   var timers = {};
 
@@ -67,6 +70,7 @@
       session.role = data.role;
       session.user_id = data.user_id;
       lastSync = data.now || Date.now();
+      lastOk = Date.now();
       if (session.role) {
         // The server is the source of truth: drop stale shared keys this browser kept from before
         for (var i = ls.length - 1; i >= 0; i--) {
@@ -99,6 +103,7 @@
       headers: { 'content-type': 'application/json' }, body: body,
     }).then(function (res) {
       if (pending[key] === p) delete pending[key];
+      if (res.ok && bc) { try { bc.postMessage({ key: key }); } catch (e) { /* ignore */ } }
       if (!res.ok) {
         return res.json().catch(function () { return {}; }).then(function (j) {
           notify('Not saved: ' + (j.error || res.statusText));
@@ -146,19 +151,22 @@
   function refresh(full) {
     if (!session.role) return;
     fetch('/api/state' + (full ? '' : '?since=' + (lastSync - 2000)), { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { online = r.ok; return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.role) return;
         lastSync = d.now || Date.now();
+        lastOk = Date.now();
         var changed = Object.keys(d.state).filter(function (k) { return !pending[k] && rawGet.call(ls, k) !== d.state[k]; });
         if (!changed.length) return;
         apply(d.state);
         window.dispatchEvent(new CustomEvent('cck:remote-update', { detail: { keys: changed } }));
       })
-      .catch(function () {});
+      .catch(function () { online = false; });
   }
-  setInterval(refresh, 15000);
+  setInterval(function () { if (document.visibilityState !== 'hidden') refresh(false); }, 4000);
   window.addEventListener('focus', function () { refresh(false); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(false); });
+  if (bc) bc.onmessage = function () { setTimeout(function () { refresh(false); }, 150); };
 
   // The portal sidebars show a database badge that used to track Supabase; show the
   // shared-store state instead (pages may set it again while loading, so repeat once).
@@ -178,6 +186,7 @@
   window.cckStore = {
     flush: flushAll,
     refresh: function () { refresh(true); },
+    status: function () { return { role: session.role, ok: online && lastOk > 0, last: lastOk }; },
     session: session,
     // call right after logging in on a page that does not reload (the main app)
     reload: loadNow,

@@ -1,0 +1,11 @@
+{
+ "admin_sees_submission_s": 3.1,
+ "next_step_button": "Review 1 submission",
+ "button_opens_tab": [
+  "HOD !"
+ ],
+ "hod_sees_approval_s": 4.3,
+ "hod_message": "The Admin approved your work for Spring 2026.",
+ "page_errors": [],
+ "passed": true
+}

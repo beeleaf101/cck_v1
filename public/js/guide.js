@@ -35,7 +35,7 @@
   function css() {
     if (document.getElementById('cck-guide-css')) return;
     var l = document.createElement('link');
-    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217c';
+    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261218a';
     document.head.appendChild(l);
   }
   function store(k, v) {
@@ -64,6 +64,56 @@
     return e;
   }
 
+  // ------------------------------------------------------------ shared: toast, live badge, route
+  function toast(msg, kind) {
+    var host = document.getElementById('cg-toasts');
+    if (!host) { host = el('div', 'cg-toasts'); host.id = 'cg-toasts'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); document.body.appendChild(host); }
+    var t = el('div', 'cg-toast cg-toast-' + (kind || 'info'), msg);
+    host.appendChild(t);
+    setTimeout(function () { t.classList.add('cg-toast-out'); }, 5200);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 5600);
+  }
+  function liveBadge() {
+    var foot = document.querySelector('.cg-side-foot, .portal-sidebar-footer, .sb-foot, aside.sidebar .sb-bottom, aside.sidebar .sb-foot');
+    if (!foot) return;
+    var b = document.getElementById('cg-live');
+    if (!b) {
+      b = el('div', 'cg-live'); b.id = 'cg-live';
+      b.innerHTML = '<span class="cg-live-dot" aria-hidden="true"></span><span class="cg-live-txt">Live updates</span>';
+      b.title = 'Changes made in other tabs and on other computers appear here within a few seconds';
+      foot.insertBefore(b, foot.firstChild);
+    }
+    var st = window.cckStore && cckStore.status ? cckStore.status() : null;
+    var txt = b.querySelector('.cg-live-txt'), v;
+    if (!st || !st.role) v = 'Not signed in';
+    else if (!st.ok) v = 'Reconnecting\u2026';
+    else {
+      var s2 = Math.max(0, Math.round((Date.now() - st.last) / 1000));
+      v = 'Live: updated ' + (s2 < 5 ? 'just now' : s2 + ' s ago');
+    }
+    b.classList.toggle('cg-live-off', !st || !st.ok || !st.role);
+    if (txt.textContent !== v) txt.textContent = v;
+  }
+  // the five portals as one route: approved stops are filled, the stop that needs the admin is highlighted
+  function route(sts, onPick) {
+    var ol = el('ol', 'cg-route');
+    ORDER.forEach(function (p, i) {
+      var S = STATE[sts[i]];
+      var li = el('li', 'cg-stop cg-' + S.cls);
+      var b = el('button', 'cg-stop-btn'); b.type = 'button'; b.dataset.portal = p;
+      var dot = el('span', 'cg-stop-dot', sts[i] === 'approved' ? '\u2713' : String(i + 1)); dot.setAttribute('aria-hidden', 'true');
+      b.appendChild(dot);
+      var tx = el('span', 'cg-stop-txt');
+      tx.appendChild(el('span', 'cg-stop-name', PORTALS[p].label));
+      tx.appendChild(el('span', 'cg-stop-desc', PORTALS[p].name));
+      tx.appendChild(el('span', 'cg-stop-st', S.pill));
+      b.appendChild(tx);
+      b.addEventListener('click', function () { onPick(p); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    return ol;
+  }
+
   // ------------------------------------------------------------ staff portals
   function portalBar() {
     var P = PORTALS[MODE];
@@ -73,10 +123,18 @@
     bar.id = 'cck-task-bar';
     bar.setAttribute('aria-label', 'Your task');
     main.insertBefore(bar, main.firstChild);
-    var last = '';
+    var last = '', prevSt = null;
 
     function render() {
       var st = statusOf(MODE), S = STATE[st];
+      if (prevSt !== null && st !== prevSt) {
+        // the status changed in another tab or on the admin's computer: update the page's own button too
+        try { if (typeof window.updateSubmitState === 'function') window.updateSubmitState(); } catch (e) { /* ignore */ }
+        try { if (typeof window.updateTTSubmitBar === 'function') window.updateTTSubmitBar(); } catch (e) { /* ignore */ }
+        if (st === 'approved') toast('The Admin approved your work for ' + semLabel(semKey()) + '.', 'ok');
+        else if (st === 'rejected' || st === 'returned') toast('The Admin returned your work. Make the changes and submit again.', 'bad');
+      }
+      prevSt = st;
       var compact = store('cck_guide_compact_' + MODE) === '1';
       var sig = st + '|' + compact + '|' + semKey();
       if (sig === last) return;
@@ -85,7 +143,7 @@
       bar.innerHTML = '';
 
       var left = el('div', 'cg-left');
-      left.appendChild(el('div', 'cg-eyebrow', 'Your task \u00b7 ' + semLabel(semKey())));
+      left.appendChild(el('div', 'cg-eyebrow', 'Your task for ' + semLabel(semKey())));
       left.appendChild(el('div', 'cg-title', P.name));
       if (!compact) left.appendChild(el('p', 'cg-text', P.task));
       bar.appendChild(left);
@@ -126,8 +184,9 @@
       bar.appendChild(right);
     }
     render();
-    setInterval(render, 1500);
+    setInterval(function () { render(); liveBadge(); }, 1000);
     window.addEventListener('storage', function () { last = ''; render(); });
+    window.addEventListener('cck:remote-update', function () { last = ''; render(); });
   }
 
   // ------------------------------------------------------------ admin
@@ -262,16 +321,28 @@
     var h = new Date().getHours();
     return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
   }
-  function homeStats(waiting) {
-    var n = '\u2013', a = '\u2013';
-    try { if (typeof AppState !== 'undefined' && AppState.students) n = AppState.students.length.toLocaleString(); } catch (e) { /* ignore */ }
-    try { if (typeof AppState !== 'undefined' && AppState.enrollments) a = AppState.enrollments.length.toLocaleString(); } catch (e) { /* ignore */ }
-    return [[n, 'active students'], [a, 'enrollments'], [String(waiting), waiting === 1 ? 'approval waiting' : 'approvals waiting']];
+  function tabKey(t) { var m = /prSwitchTab\('([a-z0-9]+)'/.exec(t.getAttribute('onclick') || ''); return m ? m[1] : ''; }
+  function openPortalTab(p) {
+    goSection('portal-review');
+    setTimeout(function () {
+      document.querySelectorAll('#section-portal-review .pr-tab').forEach(function (t) { if (tabKey(t) === p) t.click(); });
+    }, 150);
+  }
+  function nextStep(sts) {
+    var waiting = ORDER.filter(function (p, i) { return sts[i] === 'submitted'; });
+    var approved = sts.filter(function (s) { return s === 'approved'; }).length;
+    if (waiting.length) return { msg: 'Next: review ' + waiting.map(function (p) { return PORTALS[p].label; }).join(', ') + ' in Portal Review.',
+      cta: waiting.length === 1 ? 'Review 1 submission' : 'Review ' + waiting.length + ' submissions', go: function () { openPortalTab(waiting[0]); } };
+    if (approved === ORDER.length) return { msg: 'All portals are approved. You can run the allocation and publish timetables.', cta: 'Build the schedule', go: function () { goSection('allocation'); } };
+    var back = ORDER.filter(function (p, i) { return sts[i] === 'rejected' || sts[i] === 'returned' || sts[i] === 'resubmit'; });
+    if (back.length) return { msg: 'Waiting for ' + back.map(function (p) { return PORTALS[p].label; }).join(', ') + ' to send their changes again.', cta: '', go: null };
+    return { msg: 'Waiting for the portals to submit. Nothing needs your approval right now.', cta: '', go: null };
   }
   function homeBlock(dash, waiting) {
     var host = document.getElementById('cck-home');
     var sk = semKey();
-    var sig = sk + '|' + waiting + '|' + homeStats(waiting).map(function (x) { return x[0]; }).join(',');
+    var sts = ORDER.map(function (p) { return statusOf(p); });
+    var sig = sk + '|' + sts.join(',') + '|' + greeting();
     if (host && host.dataset.sig === sig) return host;
     if (!host) {
       host = el('div', 'cg-home');
@@ -279,92 +350,67 @@
       dash.insertBefore(host, dash.firstChild);
     }
     host.dataset.sig = sig;
-    var stats = homeStats(waiting).map(function (x) {
-      return '<div class="cg-hero-stat"><span class="cg-hero-num">' + x[0] + '</span><span class="cg-hero-lbl">' + x[1] + '</span></div>';
-    }).join('');
+    var approved = sts.filter(function (x) { return x === 'approved'; }).length;
+    var N = nextStep(sts);
     host.innerHTML =
       '<section class="cg-hero" aria-label="Welcome">' +
-        '<div class="cg-hero-text">' +
-          '<p class="cg-hero-eyebrow">' + semLabel(sk) + ' \u00b7 Student Information System</p>' +
-          '<h2 class="cg-hero-title">' + greeting() + ', Admin</h2>' +
-          '<p class="cg-hero-sub">Pick a task below to get started. Everything else is under <strong>More tools</strong> in the menu.</p>' +
-        '</div>' +
-        '<div class="cg-hero-stats">' + stats + '</div>' +
         '<img class="cg-hero-logo" src="/images/cck-logo-small.png" alt="" aria-hidden="true">' +
+        '<div class="cg-hero-head">' +
+          '<div class="cg-hero-text">' +
+            '<p class="cg-hero-eyebrow">' + semLabel(sk) + ' semester</p>' +
+            '<h2 class="cg-hero-title">' + greeting() + ', Admin</h2>' +
+          '</div>' +
+        '</div>' +
+        '<section id="cck-workflow-card" class="cg-flow" aria-label="Semester workflow">' +
+          '<div class="cg-flow-head"><h3 class="cg-flow-title">Semester progress</h3><span class="cg-flow-meta">' + approved + ' of ' + ORDER.length + ' portals approved</span></div>' +
+          '<div class="cg-route-slot"></div>' +
+          '<div class="cg-next"><span class="cg-next-text">' + N.msg + '</span>' + (N.cta ? '<button type="button" class="cg-cta">' + N.cta + '</button>' : '') + '</div>' +
+        '</section>' +
       '</section>' +
       '<h3 class="cg-home-h">What would you like to do?</h3>' +
-      '<div class="cg-tiles">' + TILES.map(function (t) {
-        var b = t.badge && waiting ? '<span class="cg-tile-badge">' + waiting + ' waiting</span>' : '';
-        return '<button type="button" class="cg-tile" data-go="' + t.sec + '">' +
+      '<div class="cg-tiles">' + TILES.map(function (t, i) {
+        var bd = t.badge && waiting ? '<span class="cg-tile-badge">' + waiting + ' waiting</span>' : '';
+        return '<button type="button" class="cg-tile cg-tone-' + (i % 3) + '" data-go="' + t.sec + '">' +
           '<span class="cg-tile-icon">' + svg(t.icon) + '</span>' +
-          '<span class="cg-tile-body"><span class="cg-tile-title">' + t.title + b + '</span><span class="cg-tile-text">' + t.text + '</span></span>' +
+          '<span class="cg-tile-body"><span class="cg-tile-title">' + t.title + bd + '</span><span class="cg-tile-text">' + t.text + '</span></span>' +
           svg('arrow', 'cg-tile-arrow') + '</button>';
       }).join('') + '</div>';
+    host.querySelector('.cg-route-slot').appendChild(route(sts, openPortalTab));
+    var cta = host.querySelector('.cg-cta');
+    if (cta && N.go) cta.addEventListener('click', N.go);
     host.querySelectorAll('[data-go]').forEach(function (b) {
       b.addEventListener('click', function () { goSection(b.dataset.go); });
     });
     return host;
   }
 
-  function workflowCard(host) {
-    var sk = semKey();
+  // Portal Review: the same route on top, and a status dot on every portal tab
+  function reviewRoute() {
+    var sec = document.getElementById('section-portal-review');
+    if (!sec || !sec.classList.contains('active')) return;
     var sts = ORDER.map(function (p) { return statusOf(p); });
-    var sig = sk + '|' + sts.join(',');
-    if (host.dataset.sig === sig) return;
-    host.dataset.sig = sig;
-    var approved = sts.filter(function (s) { return s === 'approved'; }).length;
-    var waiting = ORDER.filter(function (p, i) { return sts[i] === 'submitted'; });
-    host.innerHTML = '';
-    host.className = 'cg-flow';
-
-    var head = el('div', 'cg-flow-head');
-    var h = el('h3', 'cg-flow-title', 'Semester progress \u00b7 ' + semLabel(sk));
-    head.appendChild(h);
-    var meta = el('span', 'cg-flow-meta', approved + ' of ' + ORDER.length + ' portals approved');
-    head.appendChild(meta);
-    host.appendChild(head);
-
-    var bar = el('div', 'cg-progress');
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(ORDER.length));
-    bar.setAttribute('aria-valuenow', String(approved));
-    bar.setAttribute('aria-label', 'Portals approved');
-    var fill = el('span', 'cg-progress-fill'); fill.style.width = (100 * approved / ORDER.length) + '%';
-    bar.appendChild(fill);
-    host.appendChild(bar);
-
-    var row = el('ol', 'cg-flow-steps');
-    ORDER.forEach(function (p, i) {
-      var S = STATE[sts[i]];
-      var li = el('li', 'cg-flow-step cg-' + S.cls);
-      var btn = el('button', 'cg-flow-btn');
-      btn.type = 'button';
-      btn.appendChild(el('span', 'cg-flow-num', String(i + 1)));
-      var txt = el('span', 'cg-flow-txt');
-      txt.appendChild(el('span', 'cg-flow-name', PORTALS[p].label));
-      txt.appendChild(el('span', 'cg-flow-desc', PORTALS[p].name));
-      txt.appendChild(el('span', 'cg-flow-st', S.pill));
-      btn.appendChild(txt);
-      btn.title = 'Open Portal Review';
-      btn.addEventListener('click', function () { goSection('portal-review'); });
-      li.appendChild(btn);
-      row.appendChild(li);
-    });
-    host.appendChild(row);
-
-    var next = el('div', 'cg-next');
-    var msg;
-    if (waiting.length) msg = 'Next: review ' + waiting.map(function (p) { return PORTALS[p].label; }).join(', ') + ' in Portal Review.';
-    else if (approved === ORDER.length) msg = 'All portals are approved. You can run the allocation and publish timetables.';
-    else msg = 'Waiting for the portals to submit. Nothing needs your approval right now.';
-    next.appendChild(el('span', 'cg-next-text', msg));
-    if (waiting.length) {
-      var go = el('button', 'cg-submit', 'Open Portal Review');
-      go.type = 'button';
-      go.addEventListener('click', function () { goSection('portal-review'); });
-      next.appendChild(go);
+    var sig = semKey() + '|' + sts.join(',');
+    var host = document.getElementById('cg-pr-route');
+    if (!host) {
+      host = el('section', 'cg-pr-route'); host.id = 'cg-pr-route'; host.setAttribute('aria-label', 'Portal status');
+      var root = document.getElementById('pr-root');
+      sec.insertBefore(host, root || sec.firstChild);
     }
-    host.appendChild(next);
+    if (host.dataset.sig !== sig) {
+      host.dataset.sig = sig; host.innerHTML = '';
+      var waiting = sts.filter(function (x) { return x === 'submitted'; }).length;
+      var approved = sts.filter(function (x) { return x === 'approved'; }).length;
+      var head = el('div', 'cg-flow-head');
+      head.appendChild(el('h3', 'cg-flow-title', waiting ? waiting + (waiting === 1 ? ' portal is' : ' portals are') + ' waiting for you' : (approved === ORDER.length ? 'Every portal is approved' : 'Nothing is waiting for you')));
+      head.appendChild(el('span', 'cg-flow-meta', approved + ' of ' + ORDER.length + ' approved. Pick a portal to see its work.'));
+      host.appendChild(head);
+      host.appendChild(route(sts, function (p) { openPortalTab(p); }));
+    }
+    sec.querySelectorAll('.pr-tab').forEach(function (t) {
+      var i = ORDER.indexOf(tabKey(t));
+      var v = i === -1 ? '' : STATE[sts[i]].cls;
+      if (t.dataset.st !== v) t.dataset.st = v;
+    });
   }
 
   function adminTick() {
@@ -374,17 +420,9 @@
     headerTick();
     var waiting = navTick();
     var dash = document.getElementById('section-dashboard');
-    if (dash && dash.offsetParent !== null && dash.querySelector('.admin-stats-grid')) {
-      var home = homeBlock(dash, waiting);
-      var host = document.getElementById('cck-workflow-card');
-      if (!host) {
-        host = el('section');
-        host.id = 'cck-workflow-card';
-        host.setAttribute('aria-label', 'Semester workflow');
-        home.parentNode.insertBefore(host, home.nextSibling);
-      }
-      workflowCard(host);
-    }
+    if (dash && dash.offsetParent !== null && dash.querySelector('.admin-stats-grid')) homeBlock(dash, waiting);
+    reviewRoute();
+    liveBadge();
     // subtitles that match the open section
     var active = document.querySelector('.nav-link.active');
     var sub = document.getElementById('admin-page-subtitle');
@@ -408,6 +446,16 @@
     var p2 = el('p'); p2.innerHTML = '<strong>Students:</strong> your Student ID, and your Civil ID as the password.';
     help.appendChild(p1); help.appendChild(p2);
     form.insertBefore(help, form.firstChild);
+    var wrap = document.querySelector('#login-screen .login-wrapper');
+    if (wrap && !document.getElementById('cg-login-art')) {
+      var art = el('aside', 'cg-login-art'); art.id = 'cg-login-art';
+      art.innerHTML = '<img src="/images/cck-logo-small.png" alt="" width="64" height="64" class="cg-login-mark">' +
+        '<p class="cg-login-kicker">Canadian College of Kuwait</p>' +
+        '<h2 class="cg-login-h">One place for every student, course and timetable.</h2>' +
+        '<ul class="cg-login-list"><li>Staff prepare the semester in their own portal</li><li>The Admin reviews and approves each part</li><li>Students see their courses, grades and timetable</li></ul>';
+      wrap.insertBefore(art, wrap.firstChild);
+      wrap.classList.add('cg-login-split');
+    }
     var forgot = document.querySelector('.forgot-link');
     if (forgot) {
       var tip = el('p', 'cg-forgot-tip', 'Students: your password is your Civil ID. Staff: ask the Admin to set a new password for you.');
@@ -444,12 +492,29 @@
         new MutationObserver(function () { if (busy) return; busy = true; try { adminTick(); } finally { busy = false; } })
           .observe(d, { childList: true });
       }
-      window.addEventListener('storage', function () { var h = document.getElementById('cck-workflow-card'); if (h) h.dataset.sig = ''; });
+      var redo = function () { var h = document.getElementById('cck-home'); if (h) h.dataset.sig = ''; var r = document.getElementById('cg-pr-route'); if (r) r.dataset.sig = ''; adminTick(); };
+      window.addEventListener('storage', redo);
+      window.addEventListener('cck:remote-update', function (e) {
+        redo();
+        var keys = (e.detail && e.detail.keys) || [];
+        if (keys.indexOf('cck_registration_requests') !== -1) {
+          var before = {};
+          (window.RegistrationRequests || []).forEach(function (r) { before[r.id] = r.status; });
+          try { window.RegistrationRequests = JSON.parse(localStorage.getItem('cck_registration_requests') || '[]'); } catch (x) { /* ignore */ }
+          var role = window.CCK_SESSION && CCK_SESSION.role;
+          (window.RegistrationRequests || []).forEach(function (r) {
+            if (role === 'student' && before[r.id] && before[r.id] !== r.status) toast('Your registration request was ' + r.status + '.', r.status === 'approved' ? 'ok' : 'info');
+            if (role !== 'student' && !before[r.id] && r.status === 'pending') toast('New registration request from ' + (r.studentName || r.studentId || 'a student') + '.', 'info');
+          });
+        }
+      });
+    } else if (MODE === 'hub') {
+      setInterval(liveBadge, 1000);
     } else {
       portalBar();
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-  window.CCKGuide = { statusOf: statusOf, portals: ORDER };
+  window.CCKGuide = { statusOf: statusOf, portals: ORDER, toast: toast };
 })();

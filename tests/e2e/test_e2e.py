@@ -230,6 +230,17 @@ def run():
         others = sp2.evaluate(f"(window.RegistrationRequests||[]).filter(r => r.studentId !== '{STUDENT2[0]}').length")
         check('E2E-17', "A student cannot see another student's requests", others == 0, others)
 
+        # ---------- live updates: the admin tab, never reloaded, sees the five submissions
+        t0 = time.time(); live = []
+        while time.time() - t0 < 15:
+            live = ad.evaluate("CCKGuide.portals.map(p => CCKGuide.statusOf(p))")
+            if live.count('submitted') == 5: break
+            ad.wait_for_timeout(300)
+        timings['live_admin_sees_submissions_s'] = round(time.time() - t0, 1)
+        check('E2E-44', 'The open admin tab sees all five submissions without reloading (live update)', live.count('submitted') == 5, live)
+        live_badge = ad.inner_text('#cg-live') if ad.locator('#cg-live').count() else ''
+        check('E2E-45', 'The sidebar shows the live-update badge', 'Live' in live_badge, live_badge)
+
         # ---------- admin reviews and approves everything
         ad.reload(); ad.wait_for_timeout(2500)
         statuses = {k: ad.evaluate(f"JSON.parse(localStorage.getItem('{k}')||'{{}}')") for k in
@@ -259,6 +270,18 @@ def run():
         flow = ad.inner_text('#cck-workflow-card')
         check('E2E-34', 'After approval the dashboard shows 5 of 5 portals approved', '5 of 5 portals approved' in flow, flow[:200])
         ad.screenshot(path=str(SHOTS / 'admin-workflow-approved.png'))
+
+        # ---------- the open HOD tab, never reloaded, sees the approval and its own button changes
+        hp = portals['hod']; t0 = time.time(); bar = ''; btn = ''
+        while time.time() - t0 < 15:
+            bar = hp.inner_text('#cck-task-bar'); btn = hp.inner_text('#btn-submit-admin')
+            if 'Approved by Admin' in bar and 'pprov' in btn: break
+            hp.wait_for_timeout(300)
+        timings['live_portal_sees_approval_s'] = round(time.time() - t0, 1)
+        check('E2E-46', 'The open HOD tab shows "Approved by Admin" without reloading (live update)', 'Approved by Admin' in bar and 'pprov' in btn, [bar[:60], btn])
+        hp.wait_for_timeout(400)
+        toast_txt = hp.inner_text('#cg-toasts') if hp.locator('#cg-toasts').count() else ''
+        check('E2E-47', 'The HOD sees a message that the Admin approved the work', 'approved your work' in toast_txt, toast_txt)
 
         # ---------- everyone sees the approval
         for r, pg in portals.items():
