@@ -1061,6 +1061,8 @@ export default {
     const res = withSecurityHeaders(await env.ASSETS.fetch(request));
     // Pages with private data must not be kept in the browser cache after logout
     if (allowed) res.headers.set('cache-control', 'no-store');
+    // Pages, scripts and styles are always revalidated, so every user sees the latest design at once
+    else if (/\.(html|js|css)$|\/$/.test(url.pathname)) res.headers.set('cache-control', 'no-cache');
     return res;
   },
 };

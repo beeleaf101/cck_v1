@@ -215,8 +215,8 @@ def run():
               all('submitted' in json.dumps(v) for v in statuses.values()), statuses)
         open_section(ad, 'dashboard'); ad.wait_for_timeout(2000)
         flow = ad.inner_text('#cck-workflow-card') if ad.locator('#cck-workflow-card').count() else ''
-        badge = ad.inner_text('.nav-link[data-section="portal-review"] .cg-nav-badge') if ad.locator('.nav-link[data-section="portal-review"] .cg-nav-badge').count() else ''
-        check('E2E-39', 'The Portal Review menu item shows 5 approvals waiting', badge.strip() == '5', badge)
+        badges = ad.eval_on_selector_all('.nav-link[data-section="portal-review"] span', "els => els.filter(e => e.offsetParent !== null && /^\\d+$/.test(e.textContent.trim())).map(e => e.textContent.trim())")
+        check('E2E-39', 'The Portal Review menu item shows one badge with 5 approvals waiting', badges == ['5'], badges)
         check('E2E-33', 'Admin dashboard workflow shows the five portals waiting and what to do next',
               'Next: review' in flow and flow.count('Waiting for Admin approval') == 5, flow[:200])
         ad.screenshot(path=str(SHOTS / 'admin-workflow-waiting.png'))

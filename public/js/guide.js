@@ -35,7 +35,7 @@
   function css() {
     if (document.getElementById('cck-guide-css')) return;
     var l = document.createElement('link');
-    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css';
+    l.id = 'cck-guide-css'; l.rel = 'stylesheet'; l.href = '/js/guide.css?v=20261217';
     document.head.appendChild(l);
   }
   function store(k, v) {
@@ -179,7 +179,7 @@
     }
     var waiting = ORDER.filter(function (p) { return statusOf(p) === 'submitted'; }).length;
     var pr = document.querySelector('.nav-link[data-section="portal-review"]');
-    if (pr) {
+    if (pr && !document.getElementById('pr-badge-total')) {
       var bd = pr.querySelector('.cg-nav-badge');
       if (!bd) { bd = el('span', 'cg-nav-badge'); pr.appendChild(bd); }
       bd.textContent = waiting ? String(waiting) : '';

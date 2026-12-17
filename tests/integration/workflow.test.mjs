@@ -190,3 +190,12 @@ test('IT-41 oversized state values are refused', async () => {
   const admin = await loggedIn(env, ADMIN.username, ADMIN.password);
   assert.equal((await put(admin, 'cck_big', 'x'.repeat(1_600_000))).status, 413);
 });
+
+test('IT-49 pages, scripts and styles are revalidated so users always get the latest design', async () => {
+  const { env } = await makeEnv();
+  const c = new Client(env, '10.30.0.1');
+  for (const p of ['/', '/js/guide.js', '/js/guide.css']) {
+    const r = await c.raw('GET', p);
+    assert.equal(r.headers.get('cache-control'), 'no-cache', p);
+  }
+});
