@@ -2,43 +2,43 @@
  "screens": [
   {
    "screen": "admin/dashboard",
-   "buttons_seen": 14
+   "buttons_seen": 64
   },
   {
    "screen": "admin/students",
-   "buttons_seen": 88
-  },
-  {
-   "screen": "admin/advising",
-   "buttons_seen": 4
-  },
-  {
-   "screen": "admin/allocation",
-   "buttons_seen": 23
-  },
-  {
-   "screen": "admin/instructors",
-   "buttons_seen": 24
-  },
-  {
-   "screen": "admin/timetable",
-   "buttons_seen": 8
-  },
-  {
-   "screen": "admin/analytics",
-   "buttons_seen": 9
-  },
-  {
-   "screen": "admin/predictions",
-   "buttons_seen": 8
-  },
-  {
-   "screen": "admin/reports",
-   "buttons_seen": 11
+   "buttons_seen": 90
   },
   {
    "screen": "admin/portal-review",
+   "buttons_seen": 13
+  },
+  {
+   "screen": "admin/reports",
+   "buttons_seen": 13
+  },
+  {
+   "screen": "admin/allocation",
+   "buttons_seen": 25
+  },
+  {
+   "screen": "admin/timetable",
+   "buttons_seen": 10
+  },
+  {
+   "screen": "admin/instructors",
+   "buttons_seen": 26
+  },
+  {
+   "screen": "admin/analytics",
    "buttons_seen": 11
+  },
+  {
+   "screen": "admin/predictions",
+   "buttons_seen": 10
+  },
+  {
+   "screen": "admin/advising",
+   "buttons_seen": 6
   },
   {
    "screen": "hod/home",
@@ -170,12 +170,16 @@
   }
  ],
  "errors": [],
- "clicked": 487,
- "skipped": 76,
+ "clicked": 539,
+ "skipped": 91,
  "downloads": [
   {
    "where": "admin",
    "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Students_2026-12-17.csv"
   },
   {
    "where": "admin",
@@ -195,27 +199,27 @@
   },
   {
    "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
-  },
-  {
-   "where": "admin",
    "file": "cck-portal-approvals-2026-12-17.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "CCK_Report_spring2026.csv"
   },
   {
    "where": "admin",

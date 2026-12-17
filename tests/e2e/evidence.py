@@ -26,6 +26,14 @@ BANNER = """(args) => { const [text, ok] = args; let b = document.getElementById
   b.textContent = (ok ? '✔ PASS  ' : '✖ FAIL  ') + text; }"""
 
 
+
+def open_section(pg, sec):
+    """Open an admin page the way a user does: expand its menu group if it is folded, then click it."""
+    pg.evaluate("""s => { const a = document.querySelector('.nav-link[data-section="' + s + '"]');
+        const g = a && a.closest('.nav-group');
+        if (g && !g.classList.contains('open')) g.querySelector('.nav-group-toggle').click(); }""", sec)
+    pg.click(f'.nav-link[data-section="{sec}"]')
+
 def shot(pg, name, check, ok):
     n[0] += 1
     pg.evaluate(BANNER, [f'Step {n[0]}: {check}', bool(ok)])
@@ -59,9 +67,9 @@ with sync_playwright() as p:
     login(ad, 'admin', 'Test-Admin-Pass-01')
     n_students = ad.evaluate("typeof AppState !== 'undefined' ? AppState.students.length : 0")
     shot(ad, 'admin-dashboard', f'Admin dashboard loads {n_students} students from the database', n_students > 0)
-    ad.click('.nav-link[data-section="students"]', force=True); ad.wait_for_timeout(1000)
+    open_section(ad, 'students'); ad.wait_for_timeout(1000)
     shot(ad, 'admin-students', 'Student Management lists students with search and filters', ad.locator('#section-students').is_visible())
-    ad.click('.nav-link[data-section="allocation"]', force=True); ad.wait_for_timeout(1200)
+    open_section(ad, 'allocation'); ad.wait_for_timeout(1200)
     shot(ad, 'admin-allocation', 'Course Allocation screen opens without errors', True)
 
     r1 = ctx().new_page()
@@ -85,7 +93,7 @@ with sync_playwright() as p:
     shot(st, 'student-privacy', f'Student browser holds only {mine} student record (their own)', mine == 1)
 
     ad.reload(); ad.wait_for_timeout(2500)
-    ad.click('.nav-link[data-section="portal-review"]', force=True); ad.wait_for_timeout(1500)
+    open_section(ad, 'portal-review'); ad.wait_for_timeout(1500)
     sub = 'submitted' in (ad.evaluate("localStorage.getItem('cck_reg1_status')") or '')
     shot(ad, 'admin-sees-submission', 'Admin Portal Review shows the Registration 1 submission', sub)
     ad.evaluate("prApprove('reg1')"); ad.wait_for_timeout(1500)

@@ -22,6 +22,14 @@ SKIP = re.compile(r'delete|remove|log ?out|sign ?out|clear|reset|import|wipe|syn
 report = {'screens': [], 'errors': [], 'clicked': 0, 'skipped': 0, 'downloads': []}
 
 
+
+def open_section(pg, sec):
+    """Open an admin page the way a user does: expand its menu group if it is folded, then click it."""
+    pg.evaluate("""s => { const a = document.querySelector('.nav-link[data-section="' + s + '"]');
+        const g = a && a.closest('.nav-group');
+        if (g && !g.classList.contains('open')) g.querySelector('.nav-group-toggle').click(); }""", sec)
+    pg.click(f'.nav-link[data-section="{sec}"]')
+
 def attach(pg, tag):
     pg.on('pageerror', lambda e: report['errors'].append({'where': tag, 'error': str(e)[:300], 'at': ' | '.join((e.stack or '').split('\n')[1:3])[:300]}))
     pg.on('console', lambda m: report['errors'].append({'where': tag, 'error': 'CSP: ' + m.text[:250]}) if 'Content Security Policy' in m.text else None)
@@ -95,7 +103,7 @@ with sync_playwright() as p:
     sections = pg.eval_on_selector_all('.nav-link[data-section]', 'els => els.map(e => e.dataset.section)')
     for sec in sections:
         close_modals(pg)
-        pg.click(f'.nav-link[data-section="{sec}"]', force=True); pg.wait_for_timeout(1200)
+        open_section(pg, sec); pg.wait_for_timeout(1200)
         click_all(pg, f'admin/{sec}', f'#{sec}-section' if pg.locator(f'#{sec}-section').count() else 'main')
         close_modals(pg)
     for label, fn in [('PDF export', 'exportToPDF()'), ('Excel export', 'exportToExcel()')]:

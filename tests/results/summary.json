@@ -1,5 +1,5 @@
 {
- "run": "2026-12-17 14:22 +03",
+ "run": "2026-12-17 14:55 +03",
  "overall": "complete-passed",
  "suites": [
   {
@@ -53,7 +53,7 @@
   {
    "suite": "Private data in repository",
    "tool": "scan_private_data.py",
-   "checks": "112 files",
+   "checks": "114 files",
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -69,7 +69,7 @@
   {
    "suite": "End-to-end workflow",
    "tool": "Playwright (Chromium)",
-   "checks": 70,
+   "checks": 74,
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -77,7 +77,7 @@
   {
    "suite": "Every button, every screen",
    "tool": "Playwright crawl",
-   "checks": "487 clicks / 42 screens",
+   "checks": "539 clicks / 42 screens",
    "failed": 0,
    "status": "Complete \u2013 Passed",
    "note": ""
@@ -96,7 +96,7 @@
    "checks": "600 requests",
    "failed": 0,
    "status": "Complete \u2013 Passed",
-   "note": "167.9 req/s"
+   "note": "182.3 req/s"
   }
  ]
 }

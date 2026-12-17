@@ -34,6 +34,14 @@ if os.environ.get('CCK_E2E_ACCOUNTS'):
 results, page_errors, timings = [], [], {}
 
 
+
+def open_section(pg, sec):
+    """Open an admin page the way a user does: expand its menu group if it is folded, then click it."""
+    pg.evaluate("""s => { const a = document.querySelector('.nav-link[data-section="' + s + '"]');
+        const g = a && a.closest('.nav-group');
+        if (g && !g.classList.contains('open')) g.querySelector('.nav-group-toggle').click(); }""", sec)
+    pg.click(f'.nav-link[data-section="{sec}"]')
+
 def check(cid, desc, ok, detail=''):
     results.append({'id': cid, 'check': desc, 'pass': bool(ok), 'detail': str(detail)[:200]})
     print(f"{'PASS' if ok else 'FAIL'}  {cid}  {desc}  {detail if not ok else ''}")
@@ -86,11 +94,31 @@ def run():
         n = ad.evaluate("typeof AppState !== 'undefined' ? AppState.students.length : -1")
         check('E2E-04', 'Admin dashboard loads the student list from the database', n > 0, n)
         for sec in ['students', 'allocation', 'instructors', 'timetable', 'analytics', 'predictions', 'advising', 'reports', 'portal-review', 'dashboard']:
-            ad.click(f'.nav-link[data-section="{sec}"]'); ad.wait_for_timeout(700)
+            open_section(ad, sec); ad.wait_for_timeout(700)
             check('E2E-05', f'Admin section "{sec}" opens without errors', not [e for e in page_errors if e.startswith('[admin]')])
         ad.screenshot(path=str(SHOTS / 'admin-dashboard.png'))
+        # simpler home page and menu
+        ad.wait_for_selector('#cck-home .cg-tile', timeout=8000)
+        tiles = ad.eval_on_selector_all('#cck-home .cg-tile', 'els => els.map(e => e.dataset.go)')
+        check('E2E-36', 'Home page shows a welcome banner and six task tiles', len(tiles) == 6 and ad.is_visible('#cck-home .cg-hero'), tiles)
+        ad.click('#cck-home .cg-tile[data-go="students"]'); ad.wait_for_timeout(900)
+        check('E2E-37', 'The "Find or add a student" tile opens Student Management',
+              ad.evaluate("document.getElementById('section-students').classList.contains('active')"))
+        open_section(ad, 'dashboard'); ad.wait_for_timeout(900)
+        for g in ['scheduling', 'analysis']:   # fold both groups, as a new user first sees them
+            if ad.evaluate(f"document.querySelector('.nav-group[data-group={g}]').classList.contains('open')"):
+                ad.click(f'.nav-group[data-group="{g}"] .nav-group-toggle'); ad.wait_for_timeout(200)
+        folded = ad.evaluate("[...document.querySelectorAll('.nav-group-items')].every(x => x.offsetParent === null)")
+        short = ad.evaluate("[...document.querySelectorAll('.nav-link')].filter(a => a.offsetParent !== null).length")
+        ad.click('.nav-group[data-group="analysis"] .nav-group-toggle'); ad.wait_for_timeout(300)
+        opened = ad.is_visible('.nav-link[data-section="predictions"]')
+        visible_links = ad.evaluate("[...document.querySelectorAll('.nav-link')].filter(a => a.offsetParent !== null).length")
+        check('E2E-38', 'The menu shows 4 main items and folds the other 6 tools into groups that open on click',
+              folded and short == 4 and opened and visible_links == 7, [folded, short, visible_links])
+        ad.click('.nav-group[data-group="analysis"] .nav-group-toggle'); ad.wait_for_timeout(300)
+        ad.screenshot(path=str(SHOTS / 'admin-home.png'))
         # System Reports: six server-side reports, each with rows, and a CSV download
-        ad.click('.nav-link[data-section="reports"]'); ad.wait_for_selector('#rp-cards [data-report]', timeout=8000)
+        open_section(ad, 'reports'); ad.wait_for_selector('#rp-cards [data-report]', timeout=8000)
         ids = ad.eval_on_selector_all('#rp-cards [data-report]', 'els => els.map(e => e.dataset.report)')
         check('E2E-28', 'System Reports lists six reports, one per module', len(ids) == 6, ids)
         empty = []
@@ -105,7 +133,7 @@ def run():
         first = open(dl.value.path(), encoding='utf-8').readline().strip()
         check('E2E-30', 'Report downloads as a CSV file with a header row', first.startswith('Course,Course name,Sections,Students'), first)
         ad.screenshot(path=str(SHOTS / 'admin-reports.png'))
-        ad.click('.nav-link[data-section="dashboard"]'); ad.wait_for_timeout(500)
+        open_section(ad, 'dashboard'); ad.wait_for_timeout(500)
         badge = ad.evaluate("(document.getElementById('db-status')||{}).textContent || ''")
         check('E2E-06', 'Database badge shows the synced state', 'Synced' in badge or 'Connected' in badge or badge == '', badge)
 
@@ -185,8 +213,10 @@ def run():
                     ['cck_hod_status_v3', 'cck_reg1_status', 'cck_reg2_status', 'cck_fac_status', 'cck_nehad_status']}
         check('E2E-18', 'Admin sees all five portal submissions',
               all('submitted' in json.dumps(v) for v in statuses.values()), statuses)
-        ad.click('.nav-link[data-section="dashboard"]'); ad.wait_for_timeout(2000)
+        open_section(ad, 'dashboard'); ad.wait_for_timeout(2000)
         flow = ad.inner_text('#cck-workflow-card') if ad.locator('#cck-workflow-card').count() else ''
+        badge = ad.inner_text('.nav-link[data-section="portal-review"] .cg-nav-badge') if ad.locator('.nav-link[data-section="portal-review"] .cg-nav-badge').count() else ''
+        check('E2E-39', 'The Portal Review menu item shows 5 approvals waiting', badge.strip() == '5', badge)
         check('E2E-33', 'Admin dashboard workflow shows the five portals waiting and what to do next',
               'Next: review' in flow and flow.count('Waiting for Admin approval') == 5, flow[:200])
         ad.screenshot(path=str(SHOTS / 'admin-workflow-waiting.png'))

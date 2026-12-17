@@ -132,7 +132,7 @@
 
   // ------------------------------------------------------------ admin
   var SUB = {
-    dashboard: null, // set by the dashboard itself (semester)
+    dashboard: 'Start here: choose a task, or follow the semester workflow',
     students: 'Find, add and edit students; click a row to see the full record',
     allocation: 'Step 1 of scheduling: assign students and sections with the AI engine',
     instructors: 'Instructor availability, loads and assignments',
@@ -149,6 +149,115 @@
     if (a) a.click();
   }
 
+
+  // ------------------------------------------------------------ admin: menu groups
+  function navGroups() {
+    document.querySelectorAll('.nav-group').forEach(function (g) {
+      var btn = g.querySelector('.nav-group-toggle');
+      if (!btn || btn.dataset.ready) return;
+      btn.dataset.ready = '1';
+      var key = 'cck_nav_open_' + g.dataset.group;
+      var set = function (open) {
+        g.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      set(store(key) === '1');
+      btn.addEventListener('click', function () {
+        var open = !g.classList.contains('open');
+        set(open); store(key, open ? '1' : '0');
+      });
+    });
+  }
+  function navTick() {
+    // keep the group of the open page expanded, and show how many approvals wait
+    var active = document.querySelector('.nav-link.active');
+    var g = active && active.closest('.nav-group');
+    if (g && !g.classList.contains('open')) {
+      g.classList.add('open');
+      var b = g.querySelector('.nav-group-toggle');
+      if (b) b.setAttribute('aria-expanded', 'true');
+    }
+    var waiting = ORDER.filter(function (p) { return statusOf(p) === 'submitted'; }).length;
+    var pr = document.querySelector('.nav-link[data-section="portal-review"]');
+    if (pr) {
+      var bd = pr.querySelector('.cg-nav-badge');
+      if (!bd) { bd = el('span', 'cg-nav-badge'); pr.appendChild(bd); }
+      bd.textContent = waiting ? String(waiting) : '';
+      bd.style.display = waiting ? '' : 'none';
+      bd.setAttribute('aria-label', waiting + ' waiting');
+    }
+    return waiting;
+  }
+
+  // ------------------------------------------------------------ admin: home page
+  var ICON = {
+    students: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    approve: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    schedule: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h2v2H8z"/>',
+    reports: '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>',
+    advising: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    predict: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    arrow: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  };
+  function svg(name, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
+  }
+  var TILES = [
+    { sec: 'students', icon: 'students', title: 'Find or add a student', text: 'Search, add, edit and view any student\u2019s record and history.' },
+    { sec: 'portal-review', icon: 'approve', title: 'Approve portal work', text: 'Review what HOD, Registration, Facility and Timetable submitted.', badge: true },
+    { sec: 'allocation', icon: 'schedule', title: 'Build the schedule', text: 'Allocate courses and sections, then generate the timetables.' },
+    { sec: 'reports', icon: 'reports', title: 'Download a report', text: 'Six ready reports for every module, as Excel (CSV) or PDF.' },
+    { sec: 'advising', icon: 'advising', title: 'Advise a student', text: 'Check progress and the courses a student should take next.' },
+    { sec: 'predictions', icon: 'predict', title: 'Plan next semester', text: 'See expected enrollment per course from past semesters.' },
+  ];
+  function greeting() {
+    var h = new Date().getHours();
+    return h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+  }
+  function homeStats(waiting) {
+    var n = '\u2013', a = '\u2013';
+    try { if (typeof AppState !== 'undefined' && AppState.students) n = AppState.students.length.toLocaleString(); } catch (e) { /* ignore */ }
+    try { if (typeof AppState !== 'undefined' && AppState.enrollments) a = AppState.enrollments.length.toLocaleString(); } catch (e) { /* ignore */ }
+    return [[n, 'active students'], [a, 'enrollments'], [String(waiting), waiting === 1 ? 'approval waiting' : 'approvals waiting']];
+  }
+  function homeBlock(dash, waiting) {
+    var host = document.getElementById('cck-home');
+    var sk = semKey();
+    var sig = sk + '|' + waiting + '|' + homeStats(waiting).map(function (x) { return x[0]; }).join(',');
+    if (host && host.dataset.sig === sig) return host;
+    if (!host) {
+      host = el('div', 'cg-home');
+      host.id = 'cck-home';
+      dash.insertBefore(host, dash.firstChild);
+    }
+    host.dataset.sig = sig;
+    var stats = homeStats(waiting).map(function (x) {
+      return '<div class="cg-hero-stat"><span class="cg-hero-num">' + x[0] + '</span><span class="cg-hero-lbl">' + x[1] + '</span></div>';
+    }).join('');
+    host.innerHTML =
+      '<section class="cg-hero" aria-label="Welcome">' +
+        '<div class="cg-hero-text">' +
+          '<p class="cg-hero-eyebrow">' + semLabel(sk) + ' \u00b7 Student Information System</p>' +
+          '<h2 class="cg-hero-title">' + greeting() + ', Admin</h2>' +
+          '<p class="cg-hero-sub">Pick a task below to get started. Everything else is under <strong>More tools</strong> in the menu.</p>' +
+        '</div>' +
+        '<div class="cg-hero-stats">' + stats + '</div>' +
+        '<img class="cg-hero-logo" src="/images/cck-logo-small.png" alt="" aria-hidden="true">' +
+      '</section>' +
+      '<h3 class="cg-home-h">What would you like to do?</h3>' +
+      '<div class="cg-tiles">' + TILES.map(function (t) {
+        var b = t.badge && waiting ? '<span class="cg-tile-badge">' + waiting + ' waiting</span>' : '';
+        return '<button type="button" class="cg-tile" data-go="' + t.sec + '">' +
+          '<span class="cg-tile-icon">' + svg(t.icon) + '</span>' +
+          '<span class="cg-tile-body"><span class="cg-tile-title">' + t.title + b + '</span><span class="cg-tile-text">' + t.text + '</span></span>' +
+          svg('arrow', 'cg-tile-arrow') + '</button>';
+      }).join('') + '</div>';
+    host.querySelectorAll('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () { goSection(b.dataset.go); });
+    });
+    return host;
+  }
+
   function workflowCard(host) {
     var sk = semKey();
     var sts = ORDER.map(function (p) { return statusOf(p); });
@@ -161,7 +270,7 @@
     host.className = 'cg-flow';
 
     var head = el('div', 'cg-flow-head');
-    var h = el('h3', 'cg-flow-title', 'Semester workflow \u00b7 ' + semLabel(sk));
+    var h = el('h3', 'cg-flow-title', 'Semester progress \u00b7 ' + semLabel(sk));
     head.appendChild(h);
     var meta = el('span', 'cg-flow-meta', approved + ' of ' + ORDER.length + ' portals approved');
     head.appendChild(meta);
@@ -212,16 +321,17 @@
 
   function adminTick() {
     // dashboard workflow tracker
-    var dash = document.getElementById('dashboard-content') || document.getElementById('section-dashboard');
-    if (dash && dash.offsetParent !== null) {
+    navGroups();
+    var waiting = navTick();
+    var dash = document.getElementById('section-dashboard');
+    if (dash && dash.offsetParent !== null && dash.querySelector('.admin-stats-grid')) {
+      var home = homeBlock(dash, waiting);
       var host = document.getElementById('cck-workflow-card');
       if (!host) {
         host = el('section');
         host.id = 'cck-workflow-card';
         host.setAttribute('aria-label', 'Semester workflow');
-        var banner = dash.querySelector('.cg-sem-banner');
-        if (banner && banner.parentNode) banner.parentNode.insertBefore(host, banner.nextSibling);
-        else dash.insertBefore(host, dash.firstChild);
+        home.parentNode.insertBefore(host, home.nextSibling);
       }
       workflowCard(host);
     }

@@ -21,6 +21,14 @@ if os.environ.get('CCK_E2E_ACCOUNTS'):
 results = []
 
 
+
+def open_section(pg, sec):
+    """Open an admin page the way a user does: expand its menu group if it is folded, then click it."""
+    pg.evaluate("""s => { const a = document.querySelector('.nav-link[data-section="' + s + '"]');
+        const g = a && a.closest('.nav-group');
+        if (g && !g.classList.contains('open')) g.querySelector('.nav-group-toggle').click(); }""", sec)
+    pg.click(f'.nav-link[data-section="{sec}"]')
+
 def scan(pg, name):
     pg.add_script_tag(content=AXE)
     r = pg.evaluate("""async () => {
@@ -46,7 +54,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '/student_hub.html'); pg.wait_for_timeout(800); scan(pg, 'student hub login')
     login(pg, *ACC['admin'])
     for sec in pg.eval_on_selector_all('.nav-link[data-section]', 'e => e.map(x => x.dataset.section)'):
-        pg.click(f'.nav-link[data-section="{sec}"]', force=True); pg.wait_for_timeout(900)
+        open_section(pg, sec); pg.wait_for_timeout(900)
         scan(pg, f'admin / {sec}')
     for role, page in [('hod', '/hod'), ('reg1', '/registration1'), ('reg2', '/registration2'), ('facility', '/facility'), ('nehad', '/nehad')]:
         c = b.new_context(viewport={'width': 1440, 'height': 900}); q = c.new_page()

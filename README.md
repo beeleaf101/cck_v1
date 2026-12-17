@@ -116,7 +116,8 @@ Cloudflare then builds and deploys each push to `main`. To use your own domain:
 
 - Every staff portal opens with a **Your task** bar: what to do this semester, the three steps (make changes → submit to Admin → Admin approves), the current status and a Submit button.
 - The admin dashboard shows a **Semester workflow** tracker for the five portals with what to do next.
-- The admin menu is grouped (Overview, Students, Scheduling, Insights and reports, Approvals).
+- The admin **Home** page greets the user and offers six task tiles (find a student, approve portal work, build the schedule, download a report, advise a student, plan next semester).
+- The admin menu shows only four main items (Home, Student Management, Portal Review with a count of approvals waiting, System Reports); the other tools are folded under **More tools → Scheduling** and **Analysis and advising**.
 - The workflow guide is `public/js/guide.js` and `public/js/guide.css`; it only reads the saved status and uses each portal's own Submit button.
 
 ### System reports

@@ -3238,7 +3238,7 @@ function handleAdminNav(e) {
     
     // Update header
     const titles = {
-        'dashboard': 'Dashboard',
+        'dashboard': 'Home',
         'students': 'Student Management',
         'allocation': 'Course Allocation - AI Allocation Engine',
         'instructors': 'Instructor Management & Scheduling',
@@ -3323,6 +3323,7 @@ function loadAdminDashboard() {
             </div>
         </div>
         
+        <h3 class="cg-glance">Semester at a glance</h3>
         <div class="admin-stats-grid">
             <div class="admin-stat-card">
                 <div class="admin-stat-icon blue">
@@ -3421,7 +3422,7 @@ function loadAdminDashboard() {
                     ${renderStudentTypeChart()}
                 </div>
                 
-                <div style="background: white; border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);">
+                <div class="cg-quick" style="background: white; border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);">
                     <h4 style="font-size: 14px; font-weight: 600; color: var(--gray-500); margin-bottom: 16px;">Quick Actions</h4>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <button class="btn-secondary quick-action-btn" onclick="runAIAllocation()">

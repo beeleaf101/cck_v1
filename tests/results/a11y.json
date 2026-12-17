@@ -20,7 +20,11 @@
    "violations": []
   },
   {
-   "page": "admin / advising",
+   "page": "admin / portal-review",
+   "violations": []
+  },
+  {
+   "page": "admin / reports",
    "violations": []
   },
   {
@@ -28,11 +32,11 @@
    "violations": []
   },
   {
-   "page": "admin / instructors",
+   "page": "admin / timetable",
    "violations": []
   },
   {
-   "page": "admin / timetable",
+   "page": "admin / instructors",
    "violations": []
   },
   {
@@ -44,11 +48,7 @@
    "violations": []
   },
   {
-   "page": "admin / reports",
-   "violations": []
-  },
-  {
-   "page": "admin / portal-review",
+   "page": "admin / advising",
    "violations": []
   },
   {
