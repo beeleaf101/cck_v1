@@ -3449,3 +3449,5 @@ html, body {
 #admin-portal .admin-section .btn-primary { width: auto; padding: 10px 18px; }
 #admin-portal .modal .btn-primary, #admin-portal .modal-content .btn-primary { width: auto; }
 #admin-portal .admin-section .btn-secondary { width: auto; }
+/* the connection badge appears only after sign-in (shown by js/guide.js) */
+#db-status-container { display: none; }
