@@ -2,11 +2,15 @@
  "screens": [
   {
    "screen": "admin/dashboard",
-   "buttons_seen": 63
+   "buttons_seen": 14
   },
   {
    "screen": "admin/students",
-   "buttons_seen": 89
+   "buttons_seen": 88
+  },
+  {
+   "screen": "admin/advising",
+   "buttons_seen": 4
   },
   {
    "screen": "admin/allocation",
@@ -29,10 +33,6 @@
    "buttons_seen": 8
   },
   {
-   "screen": "admin/advising",
-   "buttons_seen": 4
-  },
-  {
    "screen": "admin/reports",
    "buttons_seen": 11
   },
@@ -42,111 +42,111 @@
   },
   {
    "screen": "hod/home",
-   "buttons_seen": 14
+   "buttons_seen": 16
   },
   {
    "screen": "hod/tab0",
-   "buttons_seen": 13
+   "buttons_seen": 15
   },
   {
    "screen": "hod/tab1",
-   "buttons_seen": 13
+   "buttons_seen": 15
   },
   {
    "screen": "hod/tab2",
-   "buttons_seen": 13
+   "buttons_seen": 15
   },
   {
    "screen": "hod/tab3",
-   "buttons_seen": 13
+   "buttons_seen": 15
   },
   {
    "screen": "hod/tab4",
-   "buttons_seen": 13
+   "buttons_seen": 15
   },
   {
    "screen": "reg1/home",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "reg1/tab0",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "reg1/tab1",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "reg1/tab2",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "reg1/tab3",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "reg2/home",
-   "buttons_seen": 14
+   "buttons_seen": 17
   },
   {
    "screen": "reg2/tab0",
-   "buttons_seen": 13
+   "buttons_seen": 16
   },
   {
    "screen": "facility/home",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab0",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab1",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab2",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab3",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab4",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "facility/tab5",
-   "buttons_seen": 8
+   "buttons_seen": 10
   },
   {
    "screen": "nehad/home",
-   "buttons_seen": 2
+   "buttons_seen": 4
   },
   {
    "screen": "nehad/tab0",
-   "buttons_seen": 2
+   "buttons_seen": 4
   },
   {
    "screen": "nehad/tab1",
-   "buttons_seen": 40
+   "buttons_seen": 41
   },
   {
    "screen": "nehad/tab2",
-   "buttons_seen": 40
+   "buttons_seen": 41
   },
   {
    "screen": "nehad/tab3",
-   "buttons_seen": 40
+   "buttons_seen": 41
   },
   {
    "screen": "nehad/tab4",
-   "buttons_seen": 6
+   "buttons_seen": 8
   },
   {
    "screen": "nehad/tab5",
-   "buttons_seen": 3
+   "buttons_seen": 5
   },
   {
    "screen": "student/schedule",
@@ -170,8 +170,8 @@
   }
  ],
  "errors": [],
- "clicked": 467,
- "skipped": 91,
+ "clicked": 487,
+ "skipped": 76,
  "downloads": [
   {
    "where": "admin",
@@ -179,19 +179,11 @@
   },
   {
    "where": "admin",
-   "file": "CCK_Students_2026-12-16.csv"
-  },
-  {
-   "where": "admin",
    "file": "CCK_Report_spring2026.csv"
   },
   {
    "where": "admin",
-   "file": "CCK_Students_2026-12-16.csv"
-  },
-  {
-   "where": "admin",
-   "file": "CCK_Report_spring2026.csv"
+   "file": "CCK_Students_2026-12-17.csv"
   },
   {
    "where": "admin",
@@ -219,7 +211,11 @@
   },
   {
    "where": "admin",
-   "file": "cck-portal-approvals-2026-12-16.csv"
+   "file": "CCK_Report_spring2026.csv"
+  },
+  {
+   "where": "admin",
+   "file": "cck-portal-approvals-2026-12-17.csv"
   },
   {
    "where": "admin",

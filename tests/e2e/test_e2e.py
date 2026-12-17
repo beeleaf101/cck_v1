@@ -127,7 +127,13 @@ def run():
             check('E2E-08', f'{role} logs in and lands on its own portal', page.replace('.html', '') in pg.url, pg.url)
             pg.wait_for_timeout(800)
             pg.screenshot(path=str(SHOTS / f'portal-{role}.png'))
-            pg.click('#btn-submit-admin'); pg.wait_for_timeout(1500)
+            bar = pg.inner_text('#cck-task-bar') if pg.locator('#cck-task-bar').count() else ''
+            check('E2E-31', f'{role} portal shows its task, the three steps and "Not submitted yet"',
+                  'Your task' in bar.replace('YOUR TASK', 'Your task') and 'Submit to Admin' in bar and 'Not submitted yet' in bar, bar[:120])
+            # one portal submits with the new task-bar button, the others with the sidebar button
+            pg.click('#cck-task-bar .cg-submit' if role == 'reg2' else '#btn-submit-admin'); pg.wait_for_timeout(1800)
+            bar = pg.inner_text('#cck-task-bar')
+            check('E2E-32', f'{role} task bar changes to "Waiting for Admin approval" after submitting', 'Waiting for Admin approval' in bar, bar[:120])
             label = pg.inner_text('#btn-submit-admin')
             check('E2E-09', f'{role} submits its work to the admin', 'ubmitted' in label or 'ending' in label or 'Awaiting' in label, label)
             pg.goto(BASE + '/admin.html')
@@ -179,6 +185,11 @@ def run():
                     ['cck_hod_status_v3', 'cck_reg1_status', 'cck_reg2_status', 'cck_fac_status', 'cck_nehad_status']}
         check('E2E-18', 'Admin sees all five portal submissions',
               all('submitted' in json.dumps(v) for v in statuses.values()), statuses)
+        ad.click('.nav-link[data-section="dashboard"]'); ad.wait_for_timeout(2000)
+        flow = ad.inner_text('#cck-workflow-card') if ad.locator('#cck-workflow-card').count() else ''
+        check('E2E-33', 'Admin dashboard workflow shows the five portals waiting and what to do next',
+              'Next: review' in flow and flow.count('Waiting for Admin approval') == 5, flow[:200])
+        ad.screenshot(path=str(SHOTS / 'admin-workflow-waiting.png'))
         reqs = ad.evaluate("(window.RegistrationRequests||[]).map(r => [r.studentId, r.status])")
         check('E2E-19', "Admin sees the student's pending request", [STUDENT[0], 'pending'] in reqs, reqs)
         rid = ad.evaluate(f"window.RegistrationRequests.find(r => r.studentId === '{STUDENT[0]}').id")
@@ -190,6 +201,11 @@ def run():
             ad.evaluate(f"prApprove('{r}')")
         ad.evaluate(f"approveRegistrationRequest({rid}, 'Approved in test')")
         ad.wait_for_timeout(2500)
+        ad.evaluate("typeof closeModal === 'function' && closeModal()")
+        ad.evaluate("document.querySelector('.nav-link[data-section=\"dashboard\"]').click()"); ad.wait_for_timeout(2000)
+        flow = ad.inner_text('#cck-workflow-card')
+        check('E2E-34', 'After approval the dashboard shows 5 of 5 portals approved', '5 of 5 portals approved' in flow, flow[:200])
+        ad.screenshot(path=str(SHOTS / 'admin-workflow-approved.png'))
 
         # ---------- everyone sees the approval
         for r, pg in portals.items():
@@ -199,6 +215,8 @@ def run():
             else:
                 val = pg.inner_text('#btn-submit-admin')
             check('E2E-21', f'{r} sees the admin approval', 'pprov' in val, val)
+            bar = pg.inner_text('#cck-task-bar') if pg.locator('#cck-task-bar').count() else ''
+            check('E2E-35', f'{r} task bar shows "Approved by Admin"', 'Approved by Admin' in bar, bar[:120])
         appr = portals['facility'].evaluate("!!localStorage.getItem('cck_nehad_timetable_approved')")
         check('E2E-22', 'Facility receives the approved timetable', appr)
         sp.reload(); sp.wait_for_timeout(2500)

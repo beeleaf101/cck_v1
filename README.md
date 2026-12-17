@@ -112,6 +112,13 @@ Cloudflare then builds and deploys each push to `main`. To use your own domain:
 | GET | `/api/reports/:id[?format=csv]` | admin (run one report; CSV download) |
 | GET | `/api/health` | anyone |
 
+### Ease of use
+
+- Every staff portal opens with a **Your task** bar: what to do this semester, the three steps (make changes → submit to Admin → Admin approves), the current status and a Submit button.
+- The admin dashboard shows a **Semester workflow** tracker for the five portals with what to do next.
+- The admin menu is grouped (Overview, Students, Scheduling, Insights and reports, Approvals).
+- The workflow guide is `public/js/guide.js` and `public/js/guide.css`; it only reads the saved status and uses each portal's own Submit button.
+
 ### System reports
 
 Admin → **System Reports** runs six reports on the server, one per module, and downloads any of them as CSV (Excel) or prints them:

@@ -20,6 +20,10 @@
    "violations": []
   },
   {
+   "page": "admin / advising",
+   "violations": []
+  },
+  {
    "page": "admin / allocation",
    "violations": []
   },
@@ -37,10 +41,6 @@
   },
   {
    "page": "admin / predictions",
-   "violations": []
-  },
-  {
-   "page": "admin / advising",
    "violations": []
   },
   {

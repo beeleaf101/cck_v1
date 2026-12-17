@@ -140,6 +140,18 @@
    "detail": "http://127.0.0.1:8788/hod"
   },
   {
+   "id": "E2E-31",
+   "check": "hod portal shows its task, the three steps and \"Not submitted yet\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse assignment\n\nAssign courses to each instructor, check nobody is over their limit, then sub"
+  },
+  {
+   "id": "E2E-32",
+   "check": "hod task bar changes to \"Waiting for Admin approval\" after submitting",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse assignment\n\nAssign courses to each instructor, check nobody is over their limit, then sub"
+  },
+  {
    "id": "E2E-09",
    "check": "hod submits its work to the admin",
    "pass": true,
@@ -156,6 +168,18 @@
    "check": "reg1 logs in and lands on its own portal",
    "pass": true,
    "detail": "http://127.0.0.1:8788/registration1"
+  },
+  {
+   "id": "E2E-31",
+   "check": "reg1 portal shows its task, the three steps and \"Not submitted yet\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse credits and sections\n\nCheck each course\u2019s credits and sections, press Save on any change,"
+  },
+  {
+   "id": "E2E-32",
+   "check": "reg1 task bar changes to \"Waiting for Admin approval\" after submitting",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse credits and sections\n\nCheck each course\u2019s credits and sections, press Save on any change,"
   },
   {
    "id": "E2E-09",
@@ -176,6 +200,18 @@
    "detail": "http://127.0.0.1:8788/registration2"
   },
   {
+   "id": "E2E-31",
+   "check": "reg2 portal shows its task, the three steps and \"Not submitted yet\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nInstructor setup\n\nSet each instructor\u2019s type, hours and maximum credits, press Save All, then su"
+  },
+  {
+   "id": "E2E-32",
+   "check": "reg2 task bar changes to \"Waiting for Admin approval\" after submitting",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nInstructor setup\n\nSet each instructor\u2019s type, hours and maximum credits, press Save All, then su"
+  },
+  {
    "id": "E2E-09",
    "check": "reg2 submits its work to the admin",
    "pass": true,
@@ -192,6 +228,18 @@
    "check": "facility logs in and lands on its own portal",
    "pass": true,
    "detail": "http://127.0.0.1:8788/facility"
+  },
+  {
+   "id": "E2E-31",
+   "check": "facility portal shows its task, the three steps and \"Not submitted yet\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nRooms and labs\n\nKeep the rooms, labs and halls list up to date, then submit to the Admin.\n\n1\nMak"
+  },
+  {
+   "id": "E2E-32",
+   "check": "facility task bar changes to \"Waiting for Admin approval\" after submitting",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nRooms and labs\n\nKeep the rooms, labs and halls list up to date, then submit to the Admin.\n\n\u2713\nMak"
   },
   {
    "id": "E2E-09",
@@ -254,6 +302,12 @@
    "detail": "{'cck_hod_status_v3': {'spring2026': 'submitted'}, 'cck_reg1_status': {'spring2026': 'submitted'}, 'cck_reg2_status': {'spring2026': 'submitted'}, 'cck_fac_status': {'spring2026': 'submitted'}, 'cck_n"
   },
   {
+   "id": "E2E-33",
+   "check": "Admin dashboard workflow shows the five portals waiting and what to do next",
+   "pass": true,
+   "detail": "Semester workflow \u00b7 Spring 2026\n0 of 5 portals approved\n1\nHOD\nCourse assignment\nWaiting for Admin approval\n2\nRegistration 1\nCourse credits and sections\nWaiting for Admin approval\n3\nRegistration 2\nInst"
+  },
+  {
    "id": "E2E-19",
    "check": "Admin sees the student's pending request",
    "pass": true,
@@ -266,10 +320,22 @@
    "detail": ""
   },
   {
+   "id": "E2E-34",
+   "check": "After approval the dashboard shows 5 of 5 portals approved",
+   "pass": true,
+   "detail": "Semester workflow \u00b7 Spring 2026\n5 of 5 portals approved\n1\nHOD\nCourse assignment\nApproved by Admin\n2\nRegistration 1\nCourse credits and sections\nApproved by Admin\n3\nRegistration 2\nInstructor setup\nAppro"
+  },
+  {
    "id": "E2E-21",
    "check": "hod sees the admin approval",
    "pass": true,
    "detail": "\u2713 Approved by Admin"
+  },
+  {
+   "id": "E2E-35",
+   "check": "hod task bar shows \"Approved by Admin\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse assignment\n\nAssign courses to each instructor, check nobody is over their limit, then sub"
   },
   {
    "id": "E2E-21",
@@ -278,10 +344,22 @@
    "detail": "\u2713 Approved by Admin"
   },
   {
+   "id": "E2E-35",
+   "check": "reg1 task bar shows \"Approved by Admin\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nCourse credits and sections\n\nCheck each course\u2019s credits and sections, press Save on any change,"
+  },
+  {
    "id": "E2E-21",
    "check": "reg2 sees the admin approval",
    "pass": true,
    "detail": "\u2713 Approved by Admin"
+  },
+  {
+   "id": "E2E-35",
+   "check": "reg2 task bar shows \"Approved by Admin\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nInstructor setup\n\nSet each instructor\u2019s type, hours and maximum credits, press Save All, then su"
   },
   {
    "id": "E2E-21",
@@ -290,10 +368,22 @@
    "detail": "\u2713 Approved by Admin"
   },
   {
+   "id": "E2E-35",
+   "check": "facility task bar shows \"Approved by Admin\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nRooms and labs\n\nKeep the rooms, labs and halls list up to date, then submit to the Admin.\n\n\u2713\nMak"
+  },
+  {
    "id": "E2E-21",
    "check": "nehad sees the admin approval",
    "pass": true,
    "detail": "{\"spring2026\":\"approved\"}"
+  },
+  {
+   "id": "E2E-35",
+   "check": "nehad task bar shows \"Approved by Admin\"",
+   "pass": true,
+   "detail": "YOUR TASK \u00b7 SPRING 2026\nTimetable (Nehad)\n\nGive every course a day and time slot, then submit the timetable to the Admin"
   },
   {
    "id": "E2E-22",
@@ -333,15 +423,15 @@
   }
  ],
  "timings_ms": {
-  "login_page_load_ms": 819,
-  "admin_login_to_dashboard_ms": 1564,
-  "hod_login_ms": 2297,
-  "reg1_login_ms": 2327,
-  "reg2_login_ms": 2346,
-  "facility_login_ms": 2292,
-  "student_hub_load_ms": 894
+  "login_page_load_ms": 762,
+  "admin_login_to_dashboard_ms": 1553,
+  "hod_login_ms": 2346,
+  "reg1_login_ms": 2363,
+  "reg2_login_ms": 2381,
+  "facility_login_ms": 2353,
+  "student_hub_load_ms": 924
  },
  "page_errors": [],
- "passed": 55,
+ "passed": 70,
  "failed": 0
 }

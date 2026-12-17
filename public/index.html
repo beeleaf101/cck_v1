@@ -153,7 +153,7 @@
                         <span>v3.4.1 (Build 209)</span>
                     </div>
                     <div class="footer-item">
-                        <span>Support: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="89e1ece5f9edecfae2c9eaeae2a7ecedfca7e2fe">[email&#160;protected]</a></span>
+                        <span>Support: <a href="mailto:helpdesk@cck.edu.kw">helpdesk@cck.edu.kw</a></span>
                     </div>
                 </div>
             </div>
@@ -424,6 +424,7 @@
                 </div>
 
                 <nav class="admin-nav">
+                    <div class="nav-group-label">Overview</div>
                     <a href="#" class="nav-link active" data-section="dashboard">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"/>
@@ -433,6 +434,7 @@
                         </svg>
                         Dashboard
                     </a>
+                    <div class="nav-group-label">Students</div>
                     <a href="#" class="nav-link" data-section="students">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -442,6 +444,18 @@
                         </svg>
                         Student Management
                     </a>
+
+                    <a href="#" class="nav-link" data-section="advising">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        Course Advising
+                    </a>
+                    <div class="nav-group-label">Scheduling</div>
                     <a href="#" class="nav-link" data-section="allocation">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -466,6 +480,7 @@
                         </svg>
                         Timetable Generation
                     </a>
+                    <div class="nav-group-label">Insights and reports</div>
                     <a href="#" class="nav-link" data-section="analytics">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="18" y1="20" x2="18" y2="10"/>
@@ -480,23 +495,14 @@
                         </svg>
                         Enrollment Predictions
                     </a>
-                    <a href="#" class="nav-link" data-section="advising">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="16" y1="13" x2="8" y2="13"/>
-                            <line x1="16" y1="17" x2="8" y2="17"/>
-                            <polyline points="10 9 9 9 8 9"/>
-                        </svg>
-                        Course Advising
-                    </a>
                     <a href="#" class="nav-link" data-section="reports">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>
                         </svg>
                         System Reports
                     </a>
-                    <a href="#" class="nav-link" data-section="portal-review" style="border-top:1px solid rgba(255,255,255,.1);margin-top:8px;padding-top:14px">
+                    <div class="nav-group-label">Approvals</div>
+                    <a href="#" class="nav-link" data-section="portal-review">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
                         </svg>
@@ -676,6 +682,7 @@ if (typeof prSemKey === 'undefined') var prSemKey = localStorage.getItem('cck_ac
     <script src="js/data-bridge.js"></script>
     <script src="app.js"></script>
     <script src="js/reports.js"></script>
+    <script src="js/guide.js" data-portal="admin"></script>
     <!-- Portal data bridge – must load AFTER app.js -->
     <script src="js/app-patch.js"></script>
 </body>

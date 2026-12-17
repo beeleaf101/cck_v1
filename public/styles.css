@@ -3442,3 +3442,10 @@ html, body {
   body.rp-printing .rp-table-wrap { max-height: none; overflow: visible; }
   body.rp-printing .rp-table th { background: #1B5E20 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Navigation groups and simpler admin controls ---------- */
+.nav-group-label { font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #A3B1C2; padding: 14px 14px 4px; }
+.nav-group-label:first-child { padding-top: 4px; }
+#admin-portal .admin-section .btn-primary { width: auto; padding: 10px 18px; }
+#admin-portal .modal .btn-primary, #admin-portal .modal-content .btn-primary { width: auto; }
+#admin-portal .admin-section .btn-secondary { width: auto; }

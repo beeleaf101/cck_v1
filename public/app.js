@@ -3312,7 +3312,7 @@ function loadAdminDashboard() {
     
     container.innerHTML = `
         <!-- Semester Banner -->
-        <div style="background: linear-gradient(135deg, #1E40AF 0%, #1D4ED8 100%); border-radius: 12px; padding: 16px 24px; margin-bottom: 20px; color: white; display: flex; justify-content: space-between; align-items: center;">
+        <div class="cg-sem-banner" style="background: linear-gradient(135deg, #14532D 0%, #1B5E20 60%, #2E7D32 100%); border-radius: 12px; padding: 16px 24px; margin-bottom: 20px; color: white; display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <div style="font-size: 14px; opacity: 0.9;">Currently Viewing</div>
                 <div style="font-size: 24px; font-weight: 700;">${semesterLabel}</div>
@@ -4478,7 +4478,7 @@ function loadStudentManagement() {
                         <option value="inactive">Inactive</option>
                         <option value="stopped">Stopped</option>
                     </select>
-                    <select id="admin-type-filter" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 120px;">
+                    <select id="admin-type-filter" onchange="applyStudentFilters()" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 120px;">
                         <option value="all">All Types</option>
                         <option value="Normal">Normal</option>
                         <option value="Working">Working</option>
@@ -4486,16 +4486,16 @@ function loadStudentManagement() {
                         <option value="Sport">Sport</option>
                         <option value="Disabled">Disabled</option>
                     </select>
-                    <select id="admin-level-filter" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 130px;">
+                    <select id="admin-level-filter" onchange="applyStudentFilters()" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 130px;">
                         <option value="all">All Levels</option>
                         ${Object.keys(levels).sort().map(l => `<option value="${l}">${l}</option>`).join('')}
                     </select>
-                    <select id="admin-year-filter" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 120px;">
+                    <select id="admin-year-filter" onchange="applyStudentFilters()" style="padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 14px; background: white; min-width: 120px;">
                         <option value="all">All Years</option>
                         ${[...new Set(AppState.students.map(s => s.entry_year || s.first_seen_year).filter(y => y))].sort((a,b) => b-a).map(y => `<option value="${y}">${y}</option>`).join('')}
                     </select>
-                    <button class="btn-primary" style="padding: 10px 20px;" onclick="applyStudentFilters()">Filter</button>
-                    <button class="btn-secondary" style="padding: 10px 16px;" onclick="resetStudentFilters()">Reset</button>
+                    <button class="btn-secondary" style="padding: 10px 16px;" onclick="resetStudentFilters()">Clear filters</button>
+                    <span style="font-size: 12px; color: var(--gray-600);">Results update as you type or choose.</span>
                 </div>
             </div>
             
